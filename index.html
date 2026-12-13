@@ -1,0 +1,2849 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SRI1368 - Spiritual Riders Indonesia App</title>
+    
+    <!-- PWA Meta Tags & Dynamic Manifest -->
+    <meta name="theme-color" content="#111827">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SRI1368">
+    <link rel="icon" type="image/png" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuATLHrsxiVxNuDLMLejUefSpa9xfu5cvUIAFSNZBLo8xbCUPcbNfnK-oNVa9a0Y2HS-SW-c9k7Qf1JnXo1OQiLah4zt63F7pKPtRQOz_YnfcxKBVkc0axTtJ4MiQd0ikK9MHoez7s2j8W/s1600/20190727_010458.png">
+    <link rel="apple-touch-icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuATLHrsxiVxNuDLMLejUefSpa9xfu5cvUIAFSNZBLo8xbCUPcbNfnK-oNVa9a0Y2HS-SW-c9k7Qf1JnXo1OQiLah4zt63F7pKPtRQOz_YnfcxKBVkc0axTtJ4MiQd0ikK9MHoez7s2j8W/s1600/20190727_010458.png">
+    <link id="pwa-manifest" rel="manifest" href="">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Western Biker Slab (Insane Rodeo Style) -->
+    <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rye&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- HTML5-QRCode Camera Scanner -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- Leaflet Maps CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        if (window.tailwind) {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Plus Jakarta Sans', 'sans-serif'],
+                            rodeo: ['"Insane Rodeo"', 'Rye', '"Alfa Slab One"', 'serif'],
+                        },
+                        colors: {
+                            brand: {
+                                black: '#111827',
+                                red: '#DC2626',
+                                darkred: '#991B1B',
+                                green: '#16A34A',
+                                light: '#F8FAFC',
+                            }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        @font-face {
+            font-family: 'Insane Rodeo';
+            src: local('Insane Rodeo'), local('InsaneRodeo');
+            font-weight: normal;
+            font-style: normal;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+        .app-shadow { box-shadow: 0 4px 20px -2px rgba(17, 24, 39, 0.08); }
+        .bottom-nav-shadow { box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06); }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .sos-pulse::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background-color: #DC2626;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            z-index: -1;
+        }
+        #sriMap { height: 320px; width: 100%; z-index: 10; }
+        @media print {
+            body * { visibility: hidden; }
+            #printable-kta-area, #printable-kta-area * { visibility: visible; }
+            #printable-kta-area { position: fixed; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-gray-900 font-sans antialiased flex justify-center min-h-screen">
+
+    <!-- ==================== ANDROID SPLASH SCREEN ==================== -->
+    <div id="splashScreen" class="fixed inset-0 z-[100] bg-brand-black flex flex-col items-center justify-center p-6 text-center transition-opacity duration-300">
+        <div class="relative mb-5">
+            <div class="w-32 h-32 rounded-full bg-white/10 border-2 border-brand-red/60 flex items-center justify-center p-2 shadow-2xl">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuATLHrsxiVxNuDLMLejUefSpa9xfu5cvUIAFSNZBLo8xbCUPcbNfnK-oNVa9a0Y2HS-SW-c9k7Qf1JnXo1OQiLah4zt63F7pKPtRQOz_YnfcxKBVkc0axTtJ4MiQd0ikK9MHoez7s2j8W/s1600/20190727_010458.png" 
+                     onerror="this.src='https://placehold.co/200x200/111827/FFFFFF?text=SRI1368'" 
+                     alt="Logo SRI1368" 
+                     class="w-full h-full object-contain drop-shadow-lg">
+            </div>
+        </div>
+        <h1 class="font-rodeo text-3xl tracking-wider text-white drop-shadow">SRI1368</h1>
+        <p class="font-rodeo text-xs tracking-[0.15em] text-brand-red uppercase mt-1.5">Spiritual Riders Indonesia</p>
+        <div class="mt-7 w-40 h-1.5 bg-gray-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-brand-red via-white to-brand-green w-full"></div>
+        </div>
+        <button type="button" onclick="enterAppNow()" class="mt-6 px-6 py-2.5 rounded-full bg-brand-red text-white text-xs font-extrabold shadow-lg active:scale-95 transition">
+            Masuk ke Aplikasi →
+        </button>
+    </div>
+
+    <script>
+        function enterAppNow() {
+            var s = document.getElementById('splashScreen');
+            if (s) s.style.display = 'none';
+        }
+        setTimeout(enterAppNow, 1200);
+    </script>
+
+    <!-- ==================== MOBILE APP SHELL CONTAINER ==================== -->
+    <div class="w-full max-w-md md:max-w-2xl lg:max-w-4xl bg-brand-light min-h-screen flex flex-col relative shadow-2xl border-x border-gray-200">
+
+        <!-- PWA TOP INSTALL BANNER (BISA DI-SKIP) -->
+        <div id="pwaTopInstallBanner" class="bg-gradient-to-r from-brand-green via-emerald-700 to-brand-black text-white px-3.5 py-2.5 flex items-center justify-between gap-2 z-50 border-b border-white/15 shadow-md">
+            <div class="flex items-center space-x-2.5 overflow-hidden">
+                <div class="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuATLHrsxiVxNuDLMLejUefSpa9xfu5cvUIAFSNZBLo8xbCUPcbNfnK-oNVa9a0Y2HS-SW-c9k7Qf1JnXo1OQiLah4zt63F7pKPtRQOz_YnfcxKBVkc0axTtJ4MiQd0ikK9MHoez7s2j8W/s1600/20190727_010458.png" 
+                         onerror="this.src='https://placehold.co/80x80/111827/FFFFFF?text=SRI'" 
+                         alt="Icon PWA" 
+                         class="w-full h-full object-contain">
+                </div>
+                <div class="overflow-hidden">
+                    <p class="text-[11px] font-extrabold leading-tight truncate">Install Aplikasi SRI1368</p>
+                    <p class="text-[9px] text-green-100 truncate">Akses cepat KTA & SOS dari Layar Utama HP</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-1.5 shrink-0">
+                <button type="button" onclick="triggerPWAInstall()" class="px-3 py-1.5 rounded-xl bg-white text-brand-black hover:bg-gray-100 text-[10px] font-extrabold uppercase tracking-wide shadow active:scale-95 transition">
+                    Install
+                </button>
+                <button type="button" onclick="skipPWAInstallBanner()" title="Lewati" class="px-2 py-1.5 rounded-xl bg-black/30 hover:bg-black/50 text-white/90 text-[10px] font-bold transition">
+                    Skip ✕
+                </button>
+            </div>
+        </div>
+
+        <!-- LIVE MAYDAY EMERGENCY BANNER -->
+        <div id="globalMaydayBanner" class="hidden bg-brand-red text-white px-4 py-2.5 flex items-center justify-between z-40 animate-pulse cursor-pointer" onclick="navigateTo('maps')">
+            <div class="flex items-center space-x-2.5 overflow-hidden">
+                <span class="px-2 py-0.5 bg-white text-brand-red font-extrabold text-[10px] rounded uppercase shrink-0">MAYDAY SOS</span>
+                <p id="globalMaydayText" class="text-xs font-bold truncate">Sinyal darurat diterima dari anggota sekitar!</p>
+            </div>
+            <span class="text-[10px] font-extrabold underline shrink-0 ml-2">LIHAT LOKASI →</span>
+        </div>
+
+        <!-- ANDROID TOP APP BAR -->
+        <header class="bg-brand-black text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-lg sticky top-0 z-30">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white p-1 flex items-center justify-center shadow-md border-2 border-brand-red overflow-hidden shrink-0">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuATLHrsxiVxNuDLMLejUefSpa9xfu5cvUIAFSNZBLo8xbCUPcbNfnK-oNVa9a0Y2HS-SW-c9k7Qf1JnXo1OQiLah4zt63F7pKPtRQOz_YnfcxKBVkc0axTtJ4MiQd0ikK9MHoez7s2j8W/s1600/20190727_010458.png" 
+                             onerror="this.src='https://placehold.co/100x100/111827/FFFFFF?text=SRI'" 
+                             alt="Logo SRI1368" 
+                             class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-1.5">
+                            <h1 class="font-rodeo text-lg tracking-wider text-white">SRI1368</h1>
+                            <span class="px-1.5 py-0.5 text-[9px] font-bold bg-brand-green text-white rounded-md">OFFICIAL</span>
+                        </div>
+                        <p class="font-rodeo text-[10px] tracking-wider text-gray-300">Spiritual Riders Indonesia</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <button id="btnInstallPWA" onclick="triggerPWAInstall()" class="hidden px-2.5 py-1.5 rounded-xl bg-brand-green hover:bg-green-700 text-white text-xs font-bold flex items-center space-x-1 shadow transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Install</span>
+                    </button>
+
+                    <!-- Tombol Masuk Admin (Halaman User) -->
+                    <button id="btnOpenAdminLogin" onclick="openAdminLoginModal()" class="px-3 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white text-xs font-bold flex items-center space-x-1.5 shadow transition relative">
+                        <span id="headerAdminBadge" class="hidden absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-brand-red text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-brand-red"></i>
+                        <span>Admin</span>
+                    </button>
+
+                    <!-- Tombol Toggle Sidebar Admin & Keluar ke Halaman User (Khusus Mode Admin) -->
+                    <div id="adminHeaderControls" class="hidden flex items-center space-x-1.5">
+                        <button onclick="toggleAdminSidebar()" class="px-2.5 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white text-xs font-bold flex items-center space-x-1 shadow transition">
+                            <i data-lucide="menu" class="w-4 h-4 text-brand-green"></i>
+                            <span class="hidden sm:inline">Menu</span>
+                        </button>
+                        <button onclick="exitAdminWorkspace()" class="px-2.5 py-1.5 rounded-xl bg-brand-red hover:bg-brand-darkred text-white text-xs font-extrabold flex items-center space-x-1 shadow transition">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span>User</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between bg-white/10 backdrop-blur-md rounded-2xl px-3.5 py-2 border border-white/10">
+                <div class="flex items-center space-x-2 text-xs text-gray-200">
+                    <span id="workspaceStatusDot" class="w-2 h-2 rounded-full bg-brand-green animate-pulse"></span>
+                    <span id="activeRoleBanner">Halaman User: <strong>Anggota & Publik</strong></span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="openMaydayModal()" class="px-2.5 py-0.5 rounded-lg bg-brand-red hover:bg-red-700 text-white text-[10px] font-extrabold tracking-wider flex items-center space-x-1 shadow">
+                        <i data-lucide="siren" class="w-3 h-3"></i>
+                        <span>MAYDAY</span>
+                    </button>
+                    <span class="text-[11px] font-mono text-gray-300 font-bold" id="headerMemberCount">5 Riders</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- TOAST NOTIFICATION -->
+        <div id="snackbar" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 bg-brand-black text-white px-4 py-3 rounded-2xl shadow-2xl border border-gray-700 flex items-center space-x-2.5 transition-all duration-300 opacity-0 -translate-y-6 pointer-events-none w-[90%] max-w-sm">
+            <div id="snackbar-icon" class="w-6 h-6 rounded-full bg-brand-green flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-4 h-4 text-white"></i>
+            </div>
+            <p id="snackbar-text" class="text-xs font-medium leading-snug">Notifikasi sistem</p>
+        </div>
+
+        <!-- ==================== MAIN SCROLLABLE VIEWPORT ==================== -->
+        <main class="flex-grow px-4 pt-5 pb-28 space-y-6 overflow-y-auto">
+
+            <!-- ==================== VIEW 1: BERANDA ==================== -->
+            <section id="view-home" class="space-y-5">
+                <div class="bg-gradient-to-r from-brand-black via-gray-900 to-brand-darkred rounded-3xl p-5 text-white shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-3 -bottom-3 opacity-20 pointer-events-none">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuATLHrsxiVxNuDLMLejUefSpa9xfu5cvUIAFSNZBLo8xbCUPcbNfnK-oNVa9a0Y2HS-SW-c9k7Qf1JnXo1OQiLah4zt63F7pKPtRQOz_YnfcxKBVkc0axTtJ4MiQd0ikK9MHoez7s2j8W/s1600/20190727_010458.png" 
+                             onerror="this.style.display='none'" 
+                             alt="Watermark SRI1368" 
+                             class="w-36 h-36 object-contain">
+                    </div>
+                    <span class="inline-block px-2.5 py-1 rounded-lg bg-brand-red text-white text-[10px] font-bold uppercase tracking-wider mb-2">
+                        Persaudaraan & Spiritual
+                    </span>
+                    <h2 id="heroMottoHeading" class="text-lg sm:text-xl font-extrabold leading-tight">Satu Aspal, Satu Iman, Satu Tujuan.</h2>
+                    <p class="text-xs text-gray-300 mt-1.5 max-w-xs">Akses KTA Digital, Radar Peta Anggota, Sinyal Darurat Mayday, Galeri Kegiatan & Izin Melintas Korwil.</p>
+                    
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <button onclick="navigateTo('kta-saya')" class="px-3.5 py-2 rounded-xl bg-white text-brand-black font-bold text-xs shadow hover:bg-gray-100 transition flex items-center space-x-1.5">
+                            <i data-lucide="credit-card" class="w-4 h-4 text-brand-red"></i>
+                            <span>KTA Digital</span>
+                        </button>
+                        <button onclick="navigateTo('maps')" class="px-3.5 py-2 rounded-xl bg-brand-green text-white font-bold text-xs shadow hover:bg-green-700 transition flex items-center space-x-1.5">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            <span>Peta & Radar</span>
+                        </button>
+                        <button onclick="openMaydayModal()" class="px-3.5 py-2 rounded-xl bg-brand-red text-white font-bold text-xs shadow hover:bg-red-700 transition flex items-center space-x-1.5">
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                            <span>Kirim Mayday</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Menu Grid (8 Android Launcher Icons) -->
+                <div>
+                    <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 px-1">Menu Klub & Layanan</h3>
+                    <div class="grid grid-cols-4 gap-2.5 text-center">
+                        <button onclick="navigateTo('maps')" class="bg-white p-2.5 rounded-2xl app-shadow border border-gray-100 flex flex-col items-center justify-center hover:border-brand-green transition">
+                            <div class="w-10 h-10 rounded-xl bg-green-50 text-brand-green flex items-center justify-center mb-1.5">
+                                <i data-lucide="map" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[10px] font-bold text-gray-800">Peta & SOS</span>
+                        </button>
+
+                        <button onclick="navigateTo('melintas')" class="bg-white p-2.5 rounded-2xl app-shadow border border-gray-100 flex flex-col items-center justify-center hover:border-brand-red transition relative">
+                            <span id="badgeMelintas" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand-green text-white text-[9px] font-bold flex items-center justify-center">2</span>
+                            <div class="w-10 h-10 rounded-xl bg-red-50 text-brand-red flex items-center justify-center mb-1.5">
+                                <i data-lucide="route" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[10px] font-bold text-gray-800">Izin Melintas</span>
+                        </button>
+
+                        <button onclick="navigateTo('klub')" class="bg-white p-2.5 rounded-2xl app-shadow border border-gray-100 flex flex-col items-center justify-center hover:border-brand-black transition">
+                            <div class="w-10 h-10 rounded-xl bg-gray-900 text-white flex items-center justify-center mb-1.5">
+                                <i data-lucide="calendar-heart" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[10px] font-bold text-gray-800">Info Klub</span>
+                        </button>
+
+                        <button onclick="navigateTo('galeri')" class="bg-white p-2.5 rounded-2xl app-shadow border border-gray-100 flex flex-col items-center justify-center hover:border-brand-red transition">
+                            <div class="w-10 h-10 rounded-xl bg-red-50 text-brand-red flex items-center justify-center mb-1.5">
+                                <i data-lucide="image" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[10px] font-bold text-gray-800">Galeri</span>
+                        </button>
+
+                        <button onclick="navigateTo('anggota')" class="bg-white p-2.5 rounded-2xl app-shadow border border-gray-100 flex flex-col items-center justify-center hover:border-brand-red transition">
+                            <div class="w-10 h-10 rounded-xl bg-slate-100 text-brand-black flex items-center justify-center mb-1.5">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[10px] font-bold text-gray-800">Anggota</span>
+                        </button>
+
+                        <button onclick="navigateTo('daftar')" class="bg-white p-2.5 rounded-2xl app-shadow border border-gray-100 flex flex-col items-center justify-center hover:border-brand-red transition">
+                            <div class="w-10 h-10 rounded-xl bg-red-50 text-brand-red flex items-center justify-center mb-1.5">
+                                <i data-lucide="user-plus" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[10px] font-bold text-gray-800">Registrasi</span>
+                        </button>
+
+                        <button onclick="navigateTo('scan-qr')" class="bg-white p-2.5 rounded-2xl app-shadow border border-gray-100 flex flex-col items-center justify-center hover:border-brand-green transition">
+                            <div class="w-10 h-10 rounded-xl bg-green-50 text-brand-green flex items-center justify-center mb-1.5">
+                                <i data-lucide="scan-line" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[10px] font-bold text-gray-800">Cek QR</span>
+                        </button>
+
+                        <button onclick="navigateTo('kta-saya')" class="bg-white p-2.5 rounded-2xl app-shadow border border-gray-100 flex flex-col items-center justify-center hover:border-brand-black transition">
+                            <div class="w-10 h-10 rounded-xl bg-brand-black text-white flex items-center justify-center mb-1.5">
+                                <i data-lucide="credit-card" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[10px] font-bold text-gray-800">KTA Saya</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistik Keanggotaan -->
+                <div class="bg-white rounded-3xl p-4 app-shadow border border-gray-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-extrabold text-brand-black uppercase tracking-wider">Statistik Keanggotaan</h3>
+                        <span class="px-2 py-0.5 rounded-full bg-green-50 text-brand-green text-[10px] font-bold">Live Data</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="bg-slate-50 p-3 rounded-2xl border border-gray-100">
+                            <p id="home-stat-total" class="text-lg font-extrabold text-brand-black">0</p>
+                            <p class="text-[10px] text-gray-500 font-medium mt-0.5">Total Terdaftar</p>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded-2xl border border-green-100">
+                            <p id="home-stat-active" class="text-lg font-extrabold text-brand-green">0</p>
+                            <p class="text-[10px] text-green-700 font-medium mt-0.5">KTA Sah / Aktif</p>
+                        </div>
+                        <div class="bg-red-50 p-3 rounded-2xl border border-red-100">
+                            <p id="home-stat-pending" class="text-lg font-extrabold text-brand-red">0</p>
+                            <p class="text-[10px] text-red-700 font-medium mt-0.5">Proses Verifikasi</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Izin Melintas Aktif -->
+                <div class="bg-white rounded-3xl p-4 app-shadow border border-gray-100 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-brand-red"></span>
+                            <h3 class="text-xs font-extrabold text-brand-black uppercase tracking-wider">Info Izin Melintas Aktif</h3>
+                        </div>
+                        <button onclick="navigateTo('melintas')" class="text-xs font-bold text-brand-red hover:underline">Buat Izin →</button>
+                    </div>
+                    <div id="homeCrossingPreview" class="space-y-2"></div>
+                </div>
+
+                <!-- Anggota Resmi Terbaru -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="text-xs font-extrabold text-brand-black uppercase tracking-wider">Anggota Resmi Terbaru</h3>
+                        <button onclick="navigateTo('anggota')" class="text-xs font-bold text-brand-red hover:underline">Lihat Semua →</button>
+                    </div>
+                    <div id="homeRecentMembers" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 2: DIREKTORI ANGGOTA ==================== -->
+            <section id="view-anggota" class="hidden space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-brand-black">Direktori Anggota SRI1368</h2>
+                    <p class="text-xs text-gray-500">Cari data anggota berdasarkan nama, NRA, plat nomor, atau Korwil</p>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-3xl app-shadow border border-gray-100 space-y-2.5">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-3"></i>
+                        <input type="text" id="searchMemberInput" oninput="renderMemberList()" placeholder="Cari nama, panggilan, NRA, atau plat nomor..." class="w-full bg-slate-50 border border-gray-200 rounded-2xl pl-10 pr-4 py-2.5 text-xs font-medium focus:outline-none focus:border-brand-red">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="filterKorwilSelect" onchange="renderMemberList()" class="bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-700">
+                            <option value="">Semua Wilayah Korwil</option>
+                            <option value="JABODETABEK">Korwil Jabodetabek</option>
+                            <option value="JAWA BARAT">Korwil Jawa Barat</option>
+                            <option value="JAWA TENGAH & DIY">Korwil Jateng & DIY</option>
+                            <option value="JAWA TIMUR">Korwil Jawa Timur</option>
+                            <option value="SUMATERA">Korwil Sumatera</option>
+                        </select>
+                        <select id="filterStatusSelect" onchange="renderMemberList()" class="bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-700">
+                            <option value="">Semua Status KTA</option>
+                            <option value="VERIFIED">KTA Sah / Aktif</option>
+                            <option value="PENDING">Proses Verifikasi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="memberDirectoryList" class="space-y-3"></div>
+            </section>
+
+            <!-- ==================== VIEW 3: KTA DIGITAL & SCAN KAMERA ==================== -->
+            <section id="view-kta-saya" class="hidden space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-brand-black">KTA Digital SRI1368</h2>
+                        <p class="text-xs text-gray-500">Kartu Tanda Anggota resmi dengan QR verifikasi</p>
+                    </div>
+                    <button type="button" id="btnToggleCamScan" onclick="toggleCameraScanner()" class="px-3.5 py-2 rounded-xl bg-brand-green hover:bg-green-700 text-white text-xs font-extrabold flex items-center space-x-1.5 shadow shrink-0 transition">
+                        <i data-lucide="scan-line" class="w-4 h-4"></i>
+                        <span>Scan Kamera</span>
+                    </button>
+                </div>
+
+                <!-- Panel Pemindai Barcode / QR Kamera -->
+                <div id="ktaCameraScannerPanel" class="hidden bg-brand-black text-white rounded-3xl p-4 shadow-xl border-2 border-brand-green space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-green flex items-center space-x-1.5">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                            <span>Pemindai QR / Barcode KTA</span>
+                        </span>
+                        <button type="button" onclick="stopCameraScanner()" class="text-xs text-gray-400 hover:text-white font-bold">Tutup ✕</button>
+                    </div>
+                    <div id="ktaQrReader" class="w-full rounded-2xl overflow-hidden bg-black min-h-[220px]"></div>
+                    <p id="camScanStatusText" class="text-[11px] text-gray-300 text-center">Arahkan kamera ke QR Code pada KTA anggota untuk memindai keaslian.</p>
+                    <div id="camScanResultCard" class="hidden"></div>
+                </div>
+
+                <!-- Pemilih Anggota untuk Pratinjau KTA -->
+                <div class="bg-white p-3.5 rounded-3xl app-shadow border border-gray-100 flex items-center justify-between gap-2">
+                    <select id="ktaMemberSelector" onchange="renderKTACard(this.value)" class="flex-1 bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-brand-black focus:outline-none focus:border-brand-red"></select>
+                    <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-brand-black hover:bg-gray-800 text-white text-xs font-bold flex items-center space-x-1 shrink-0">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <span>Cetak</span>
+                    </button>
+                </div>
+
+                <!-- Alert Status Belum Sah -->
+                <div id="ktaStatusAlert" class="hidden bg-amber-50 border border-amber-300 text-amber-800 px-4 py-3 rounded-2xl text-xs font-semibold">
+                    ⚠️ KTA ini masih dalam proses pengesahan berjenjang oleh Korwil & Ketua Umum.
+                </div>
+
+                <!-- AREA KARTU KTA DEPAN & BELAKANG -->
+                <div id="printable-kta-area" class="space-y-4">
+                    <!-- KTA TAMPAK DEPAN -->
+                    <div class="bg-gradient-to-br from-brand-black via-gray-900 to-black text-white rounded-3xl p-5 shadow-2xl border-2 border-brand-red relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none">
+                            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuATLHrsxiVxNuDLMLejUefSpa9xfu5cvUIAFSNZBLo8xbCUPcbNfnK-oNVa9a0Y2HS-SW-c9k7Qf1JnXo1OQiLah4zt63F7pKPtRQOz_YnfcxKBVkc0axTtJ4MiQd0ikK9MHoez7s2j8W/s1600/20190727_010458.png" onerror="this.style.display='none'" class="w-44 h-44 object-contain">
+                        </div>
+
+                        <div class="flex items-center justify-between border-b border-white/15 pb-3 relative z-10">
+                            <div class="flex items-center space-x-2.5">
+                                <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shrink-0">
+                                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuATLHrsxiVxNuDLMLejUefSpa9xfu5cvUIAFSNZBLo8xbCUPcbNfnK-oNVa9a0Y2HS-SW-c9k7Qf1JnXo1OQiLah4zt63F7pKPtRQOz_YnfcxKBVkc0axTtJ4MiQd0ikK9MHoez7s2j8W/s1600/20190727_010458.png" onerror="this.src='https://placehold.co/80x80/111827/FFFFFF?text=SRI'" class="w-full h-full object-contain">
+                                </div>
+                                <div>
+                                    <h3 class="font-rodeo text-sm tracking-wider text-white">SRI1368</h3>
+                                    <p class="font-rodeo text-[8px] tracking-widest text-brand-red uppercase">Spiritual Riders Indonesia</p>
+                                </div>
+                            </div>
+                            <span id="cardBadgeStatus" class="px-2 py-0.5 rounded-full text-[8px] font-extrabold bg-brand-green text-white uppercase">SAH / AKTIF</span>
+                        </div>
+
+                        <div class="mt-4 flex items-center space-x-4 relative z-10">
+                            <img id="cardPhoto" src="" alt="Foto Anggota" class="w-20 h-24 rounded-2xl object-cover border-2 border-brand-red bg-gray-800 shrink-0 shadow-md">
+                            <div class="space-y-1 overflow-hidden">
+                                <span id="cardNra" class="inline-block px-2 py-0.5 rounded bg-brand-red text-white font-mono text-[11px] font-extrabold tracking-wider">SRI-1368-001</span>
+                                <h4 id="cardName" class="text-base font-extrabold text-white truncate">Nama Anggota</h4>
+                                <p id="cardNickname" class="text-xs font-bold text-amber-400">"Panggilan"</p>
+                                <div class="flex flex-wrap gap-1.5 pt-1">
+                                    <span id="cardKorwil" class="px-2 py-0.5 rounded bg-white/10 text-[9px] font-bold text-gray-200">KORWIL</span>
+                                    <span id="cardBlood" class="px-2 py-0.5 rounded bg-red-950 border border-brand-red/50 text-[9px] font-extrabold text-red-300">GOL: O</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-2 gap-2 text-[10px] relative z-10">
+                            <div>
+                                <span class="text-gray-400 block text-[8px] uppercase">Unit Kendaraan</span>
+                                <strong id="cardBike" class="text-white">Motor</strong>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-gray-400 block text-[8px] uppercase">Nomor Polisi</span>
+                                <strong id="cardPlate" class="font-mono text-brand-green">R 1368 AB</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KTA TAMPAK BELAKANG (QR & PENGESAHAN) -->
+                    <div class="bg-brand-black text-white rounded-3xl p-5 shadow-xl border border-gray-800 space-y-3.5">
+                        <div class="flex items-center justify-between border-b border-gray-800 pb-2.5">
+                            <span class="font-rodeo text-xs tracking-wider text-gray-300">PENGESAHAN & VERIFIKASI QR</span>
+                            <span class="text-[9px] font-mono text-gray-400" id="cardHashText">VER-SRI1368</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="space-y-2 text-[10px] flex-1">
+                                <div>
+                                    <span class="text-gray-400 block text-[8px] uppercase">Kontak Darurat Keluarga</span>
+                                    <strong id="cardEmergency" class="text-white">-</strong>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pt-1">
+                                    <div class="bg-white/5 p-2 rounded-xl border border-white/10">
+                                        <span class="text-[8px] text-gray-400 block">1. Koordinator Wilayah</span>
+                                        <div id="cardSigKorwil" class="font-bold mt-0.5"></div>
+                                    </div>
+                                    <div class="bg-white/5 p-2 rounded-xl border border-white/10">
+                                        <span class="text-[8px] text-gray-400 block">2. Ketua Umum Pusat</span>
+                                        <div id="cardSigKetum" class="font-bold mt-0.5"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-2 rounded-2xl shrink-0 shadow">
+                                <div id="cardQrContainer"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 4: REGISTRASI ANGGOTA ==================== -->
+            <section id="view-daftar" class="hidden space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-brand-black">Registrasi Anggota Baru</h2>
+                    <p class="text-xs text-gray-500">Isi data lengkap untuk pengajuan NRA & KTA Digital SRI1368</p>
+                </div>
+
+                <form id="memberRegisterForm" onsubmit="submitRegistration(event)" class="bg-white rounded-3xl p-5 app-shadow border border-gray-100 space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Nama Lengkap (Sesuai KTP) *</label>
+                        <input type="text" id="inputName" required placeholder="Contoh: Budi Santoso" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:border-brand-red">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Nama Panggilan *</label>
+                            <input type="text" id="inputNickname" required placeholder="Bro Budi" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:border-brand-red">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Golongan Darah *</label>
+                            <select id="inputBlood" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:border-brand-red">
+                                <option value="O">O</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="AB">AB</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Wilayah / Korwil *</label>
+                        <select id="inputKorwil" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:border-brand-red">
+                            <option value="JABODETABEK">Korwil Jabodetabek</option>
+                            <option value="JAWA BARAT">Korwil Jawa Barat</option>
+                            <option value="JAWA TENGAH & DIY">Korwil Jawa Tengah & DIY</option>
+                            <option value="JAWA TIMUR">Korwil Jawa Timur</option>
+                            <option value="SUMATERA">Korwil Sumatera</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Tipe Motor *</label>
+                            <input type="text" id="inputBike" required placeholder="Honda ADV 160" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:border-brand-red">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Plat Nomor *</label>
+                            <input type="text" id="inputPlate" required placeholder="R 1368 AB" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-bold uppercase focus:outline-none focus:border-brand-red">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">No. WhatsApp *</label>
+                            <input type="tel" id="inputPhone" required placeholder="08123456789" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:border-brand-red">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Kontak Darurat *</label>
+                            <input type="text" id="inputEmergency" required placeholder="Istri - 081987654" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:border-brand-red">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">URL Foto Profil KTA (Opsional)</label>
+                        <input type="url" id="inputPhotoUrl" placeholder="https://... (Kosongkan untuk avatar inisial otomatis)" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:border-brand-red">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-brand-red hover:bg-brand-darkred text-white font-extrabold text-xs uppercase tracking-wider shadow-lg transition">
+                        Kirim Pendaftaran & Buat NRA
+                    </button>
+                </form>
+            </section>
+
+            <!-- ==================== VIEW 5: CEK KEASLIAN QR ==================== -->
+            <section id="view-scan-qr" class="hidden space-y-5">
+                <div class="bg-white rounded-3xl p-6 app-shadow border border-gray-100 text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-green-50 text-brand-green flex items-center justify-center mx-auto mb-3 border border-green-200">
+                        <i data-lucide="qr-code" class="w-8 h-8"></i>
+                    </div>
+                    <h2 class="text-lg font-extrabold text-brand-black">Cek Keaslian KTA</h2>
+                    <p class="text-xs text-gray-500 mt-1">Masukkan Nomor Registrasi Anggota (NRA) atau Kode Token QR untuk memvalidasi status resmi anggota.</p>
+
+                    <div class="mt-5 space-y-2.5">
+                        <input type="text" id="qrSearchInput" placeholder="Ketik NRA (misal: SRI-1368-001)" class="w-full bg-slate-50 border border-gray-300 rounded-2xl px-4 py-3 text-center text-sm font-mono font-bold uppercase focus:outline-none focus:border-brand-green">
+                        <button onclick="executeQRCheck()" class="w-full py-3 rounded-2xl bg-brand-green hover:bg-green-700 text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition">
+                            Verifikasi Sekarang
+                        </button>
+                    </div>
+
+                    <div id="qrVerificationResult" class="mt-5 text-left hidden"></div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 6: DASHBOARD ADMIN PREMIUM (COMMAND CENTER) ==================== -->
+            <section id="view-admin" class="hidden relative">
+                <!-- Backdrop Drawer Sidebar Admin (Mobile) -->
+                <div id="adminSidebarBackdrop" onclick="toggleAdminSidebar(false)" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-40 md:hidden"></div>
+
+                <div class="flex flex-col md:flex-row gap-4 items-start">
+                    <!-- SIDEBAR NAVIGASI ADMIN -->
+                    <aside id="adminSidebarDrawer" class="fixed md:sticky top-0 md:top-24 left-0 bottom-0 md:bottom-auto w-64 md:w-60 bg-brand-black text-white z-50 md:z-20 transform -translate-x-full md:translate-x-0 transition-transform duration-300 rounded-r-3xl md:rounded-3xl p-4 shadow-2xl border-r md:border border-gray-800 flex flex-col justify-between shrink-0">
+                        <div class="space-y-4">
+                            <!-- Profil Pengurus di Sidebar -->
+                            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                                <div class="flex items-center space-x-2.5">
+                                    <div class="w-9 h-9 rounded-xl bg-white p-1 flex items-center justify-center shrink-0">
+                                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuATLHrsxiVxNuDLMLejUefSpa9xfu5cvUIAFSNZBLo8xbCUPcbNfnK-oNVa9a0Y2HS-SW-c9k7Qf1JnXo1OQiLah4zt63F7pKPtRQOz_YnfcxKBVkc0axTtJ4MiQd0ikK9MHoez7s2j8W/s1600/20190727_010458.png" onerror="this.src='https://placehold.co/80x80/111827/FFFFFF?text=SRI'" class="w-full h-full object-contain">
+                                    </div>
+                                    <div>
+                                        <p class="font-rodeo text-xs tracking-wider text-white">ADMIN PANEL</p>
+                                        <span id="adminJabatanBadge" class="inline-block px-1.5 py-0.5 rounded bg-brand-green text-[9px] font-extrabold uppercase mt-0.5">KORWIL</span>
+                                    </div>
+                                </div>
+                                <button onclick="toggleAdminSidebar(false)" class="md:hidden text-gray-400 hover:text-white p-1">
+                                    <i data-lucide="x" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+
+                            <!-- Ganti Otoritas -->
+                            <div class="bg-white/5 p-2.5 rounded-2xl border border-white/10">
+                                <label class="block text-[9px] font-bold text-gray-400 uppercase mb-1">Otoritas Pengurus:</label>
+                                <select id="adminRoleSelector" onchange="switchAdminAuthority()" class="w-full bg-gray-900 border border-gray-700 text-white text-[11px] font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-brand-green">
+                                    <option value="KORWIL">🛡️ Korwil Wilayah</option>
+                                    <option value="KETUM">👑 Ketua Umum Pusat</option>
+                                    <option value="ADMIN">⚙️ Super Admin</option>
+                                </select>
+                            </div>
+
+                            <!-- Menu Sidebar -->
+                            <nav class="space-y-1">
+                                <button onclick="switchAdminSection('ringkasan')" id="admSide-ringkasan" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-extrabold bg-brand-red text-white transition">
+                                    <span class="flex items-center space-x-2.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Ringkasan & Analitik</span></span>
+                                </button>
+                                <button onclick="switchAdminSection('verifikasi')" id="admSide-verifikasi" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/10 transition">
+                                    <span class="flex items-center space-x-2.5"><i data-lucide="shield-check" class="w-4 h-4 text-brand-green"></i><span>Verifikasi KTA</span></span>
+                                    <span id="sideBadgePending" class="px-1.5 py-0.5 rounded-full bg-brand-red text-white text-[9px] font-extrabold">0</span>
+                                </button>
+                                <button onclick="switchAdminSection('operasional')" id="admSide-operasional" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/10 transition">
+                                    <span class="flex items-center space-x-2.5"><i data-lucide="siren" class="w-4 h-4 text-amber-400"></i><span>SOS & Izin Melintas</span></span>
+                                </button>
+                                <button onclick="switchAdminSection('konten')" id="admSide-konten" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/10 transition">
+                                    <span class="flex items-center space-x-2.5"><i data-lucide="image" class="w-4 h-4 text-sky-400"></i><span>Galeri & Agenda</span></span>
+                                </button>
+                                <button onclick="switchAdminSection('pengaturan')" id="admSide-pengaturan" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/10 transition">
+                                    <span class="flex items-center space-x-2.5"><i data-lucide="settings" class="w-4 h-4 text-gray-400"></i><span>Pengaturan Aplikasi</span></span>
+                                </button>
+                            </nav>
+                        </div>
+
+                        <div class="pt-4 border-t border-gray-800 space-y-2 mt-4">
+                            <button onclick="exitAdminWorkspace()" class="w-full py-2.5 px-3 rounded-xl bg-white text-brand-black hover:bg-gray-100 text-xs font-extrabold flex items-center justify-center space-x-2 shadow transition">
+                                <i data-lucide="arrow-left-circle" class="w-4 h-4 text-brand-red"></i>
+                                <span>Kembali ke Halaman User</span>
+                            </button>
+                        </div>
+                    </aside>
+
+                    <!-- KONTEN UTAMA COMMAND CENTER ADMIN -->
+                    <div class="flex-1 w-full space-y-4">
+                        <!-- Top Bar Konten Admin -->
+                        <div class="bg-gradient-to-r from-brand-black via-gray-900 to-brand-darkred text-white rounded-3xl p-4 shadow-lg flex items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <button onclick="toggleAdminSidebar()" class="md:hidden p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white">
+                                        <i data-lucide="panel-left" class="w-4 h-4"></i>
+                                    </button>
+                                    <span class="px-2 py-0.5 rounded bg-brand-red text-[9px] font-extrabold uppercase tracking-wider">SRI1368 COMMAND CENTER</span>
+                                </div>
+                                <h2 id="adminSectionHeaderTitle" class="text-base sm:text-lg font-extrabold mt-1">Ringkasan & Analitik Klub</h2>
+                            </div>
+                            <button onclick="toggleAdminSidebar()" class="md:hidden px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-[11px] font-bold flex items-center space-x-1">
+                                <i data-lucide="menu" class="w-3.5 h-3.5"></i>
+                                <span>Sidebar</span>
+                            </button>
+                        </div>
+
+                        <!-- MODUL 1: RINGKASAN & ANALITIK -->
+                        <div id="adm-section-ringkasan" class="space-y-4">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                                <div class="bg-white p-3.5 rounded-2xl app-shadow border border-gray-100">
+                                    <p id="adm-stat-total" class="text-xl font-extrabold text-brand-black">0</p>
+                                    <p class="text-[10px] font-bold text-gray-500 mt-0.5">Total Anggota</p>
+                                </div>
+                                <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+                                    <p id="adm-stat-korwil" class="text-xl font-extrabold text-amber-700">0</p>
+                                    <p class="text-[10px] font-bold text-amber-700 mt-0.5">Antre Korwil</p>
+                                </div>
+                                <div class="bg-red-50 p-3.5 rounded-2xl border border-red-200">
+                                    <p id="adm-stat-ketum" class="text-xl font-extrabold text-brand-red">0</p>
+                                    <p class="text-[10px] font-bold text-brand-red mt-0.5">Antre Ketum</p>
+                                </div>
+                                <div class="bg-green-50 p-3.5 rounded-2xl border border-green-200">
+                                    <p id="adm-stat-sah" class="text-xl font-extrabold text-brand-green">0</p>
+                                    <p class="text-[10px] font-bold text-brand-green mt-0.5">KTA Sah Aktif</p>
+                                </div>
+                            </div>
+
+                            <!-- Distribusi Anggota per Korwil -->
+                            <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-xs font-extrabold text-brand-black uppercase tracking-wider">Distribusi Anggota Per Korwil</h3>
+                                    <span class="text-[10px] font-bold text-brand-green">Real-time</span>
+                                </div>
+                                <div id="adminKorwilChart" class="space-y-2.5"></div>
+                            </div>
+
+                            <!-- Aksi Cepat Pengurus -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="switchAdminSection('verifikasi')" class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 text-left hover:border-brand-green transition space-y-1">
+                                    <div class="w-8 h-8 rounded-xl bg-green-50 text-brand-green flex items-center justify-center">
+                                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                                    </div>
+                                    <h4 class="text-xs font-extrabold text-brand-black pt-1">Otorisasi KTA Baru</h4>
+                                    <p class="text-[10px] text-gray-500">ACC Korwil & Pengesahan Ketum</p>
+                                </button>
+                                <button onclick="switchAdminSection('pengaturan')" class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 text-left hover:border-brand-red transition space-y-1">
+                                    <div class="w-8 h-8 rounded-xl bg-red-50 text-brand-red flex items-center justify-center">
+                                        <i data-lucide="sliders" class="w-4 h-4"></i>
+                                    </div>
+                                    <h4 class="text-xs font-extrabold text-brand-black pt-1">Pengaturan Aplikasi</h4>
+                                    <p class="text-[10px] text-gray-500">PIN Admin, Backup & Info Klub</p>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- MODUL 2: VERIFIKASI KTA -->
+                        <div id="adm-section-verifikasi" class="hidden space-y-3">
+                            <div class="flex bg-white p-1.5 rounded-2xl border border-gray-200 app-shadow">
+                                <button onclick="filterAdminQueue('ALL')" id="adminTabAll" class="flex-1 py-2 rounded-xl text-xs font-bold bg-brand-black text-white transition">Semua</button>
+                                <button onclick="filterAdminQueue('KORWIL')" id="adminTabKorwil" class="flex-1 py-2 rounded-xl text-xs font-bold text-gray-500 transition">Butuh Korwil</button>
+                                <button onclick="filterAdminQueue('KETUM')" id="adminTabKetum" class="flex-1 py-2 rounded-xl text-xs font-bold text-gray-500 transition">Butuh Ketum</button>
+                            </div>
+                            <div id="adminApprovalList" class="space-y-3"></div>
+                        </div>
+
+                        <!-- MODUL 3: KONTROL MAYDAY & IZIN MELINTAS -->
+                        <div id="adm-section-operasional" class="hidden space-y-4">
+                            <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-xs font-extrabold text-brand-red uppercase tracking-wider">Kontrol Sinyal Darurat MAYDAY</h3>
+                                    <button onclick="openMaydayModal()" class="px-2.5 py-1 rounded-lg bg-brand-red text-white text-[10px] font-bold">+ Simulasi SOS</button>
+                                </div>
+                                <div id="adminMaydayControlList" class="space-y-2.5"></div>
+                            </div>
+                            <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 space-y-3">
+                                <h3 class="text-xs font-extrabold text-brand-black uppercase tracking-wider">Moderasi Izin Melintas Korwil</h3>
+                                <div id="adminCrossingControlList" class="space-y-2.5"></div>
+                            </div>
+                        </div>
+
+                        <!-- MODUL 4: KONTEN GALERI & AGENDA -->
+                        <div id="adm-section-konten" class="hidden space-y-4">
+                            <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-xs font-extrabold text-brand-black uppercase tracking-wider">Moderasi Galeri Foto & Video</h3>
+                                    <button onclick="exitAdminWorkspace(); navigateTo('galeri');" class="text-[11px] font-bold text-brand-red">+ Tambah Media →</button>
+                                </div>
+                                <div id="adminGalleryControlList" class="space-y-2.5"></div>
+                            </div>
+                        </div>
+
+                        <!-- MODUL 5: PENGATURAN APLIKASI PREMIUM -->
+                        <div id="adm-section-pengaturan" class="hidden space-y-4">
+                            <form onsubmit="saveAppSettings(event)" class="bg-white p-5 rounded-3xl app-shadow border border-gray-100 space-y-3.5">
+                                <h3 class="text-sm font-extrabold text-brand-black border-b border-gray-100 pb-2">Konfigurasi Identitas & Keamanan Aplikasi</h3>
+                                
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">Slogan / Motto Banner Utama</label>
+                                    <input type="text" id="setClubMotto" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs font-medium">
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 mb-1">PIN Otorisasi Pengurus</label>
+                                        <input type="text" id="setAdminPin" maxlength="8" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs font-mono font-extrabold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 mb-1">Status Pendaftaran Anggota</label>
+                                        <select id="setRegStatus" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs font-bold">
+                                            <option value="OPEN">🟢 Dibuka untuk Umum</option>
+                                            <option value="CLOSED">🔴 Ditutup Sementara</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-gray-200">
+                                    <div>
+                                        <p class="text-xs font-extrabold text-brand-black">Alarm Suara Otomatis MAYDAY</p>
+                                        <p class="text-[10px] text-gray-500">Bunyikan sirine peringatan saat sinyal darurat masuk</p>
+                                    </div>
+                                    <input type="checkbox" id="setMaydaySound" checked class="w-4 h-4 accent-brand-red">
+                                </div>
+
+                                <button type="submit" class="w-full py-3 rounded-2xl bg-brand-green hover:bg-green-700 text-white text-xs font-extrabold uppercase tracking-wider shadow transition">
+                                    💾 Simpan Pengaturan Aplikasi
+                                </button>
+                            </form>
+
+                            <!-- Backup & Reset Database -->
+                            <div class="bg-white p-5 rounded-3xl app-shadow border border-gray-100 space-y-3">
+                                <h3 class="text-sm font-extrabold text-brand-black">Manajemen Database & Cadangan</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <button onclick="exportBackupJSON()" class="py-2.5 px-4 rounded-2xl bg-brand-black hover:bg-gray-800 text-white text-xs font-bold flex items-center justify-center space-x-2 shadow">
+                                        <i data-lucide="download" class="w-4 h-4 text-brand-green"></i>
+                                        <span>Export Backup JSON</span>
+                                    </button>
+                                    <button onclick="resetDemoData()" class="py-2.5 px-4 rounded-2xl bg-brand-red hover:bg-brand-darkred text-white text-xs font-bold flex items-center justify-center space-x-2 shadow">
+                                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                        <span>Reset Data Awal</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 7: LIVE MAPS & MAYDAY ==================== -->
+            <section id="view-maps" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-brand-black">Peta Radar & Darurat</h2>
+                        <p class="text-xs text-gray-500">Pantau posisi anggota sekitar, jalur melintas & sinyal SOS</p>
+                    </div>
+                    <button onclick="locateMyGPS()" class="px-3 py-2 rounded-xl bg-brand-black text-white text-xs font-bold flex items-center space-x-1.5 shadow">
+                        <i data-lucide="crosshair" class="w-4 h-4 text-brand-green"></i>
+                        <span>GPS Saya</span>
+                    </button>
+                </div>
+
+                <div class="bg-white p-2 rounded-3xl app-shadow border border-gray-200 overflow-hidden relative">
+                    <div id="sriMap" class="rounded-2xl"></div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-2.5 pb-1 text-[10px] font-bold">
+                        <span class="flex items-center text-brand-red"><span class="w-2.5 h-2.5 rounded-full bg-brand-red mr-1"></span> Sinyal Mayday</span>
+                        <span class="flex items-center text-brand-green"><span class="w-2.5 h-2.5 rounded-full bg-brand-green mr-1"></span> Anggota Sekitar</span>
+                        <span class="flex items-center text-brand-black"><span class="w-2.5 h-2.5 rounded-full bg-brand-black mr-1"></span> Rombongan Melintas</span>
+                    </div>
+                </div>
+
+                <div class="bg-red-50 border-2 border-brand-red rounded-3xl p-4 flex items-center justify-between">
+                    <div class="pr-3">
+                        <h3 class="text-sm font-extrabold text-brand-red">Butuh Bantuan Darurat di Jalan?</h3>
+                        <p class="text-[11px] text-gray-700 mt-0.5">Kirim sinyal MAYDAY untuk memberi notifikasi ke seluruh anggota SRI1368 di sekitar lokasi Anda.</p>
+                    </div>
+                    <button onclick="openMaydayModal()" class="relative shrink-0 w-16 h-16 rounded-full bg-brand-red text-white font-extrabold text-xs flex flex-col items-center justify-center shadow-lg sos-pulse">
+                        <i data-lucide="siren" class="w-6 h-6 mb-0.5"></i>
+                        <span>SOS</span>
+                    </button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <h3 class="text-xs font-extrabold text-gray-600 uppercase tracking-wider px-1">Radar Sinyal Mayday Aktif</h3>
+                    <div id="activeMaydayList" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 8: IZIN MELINTAS ==================== -->
+            <section id="view-melintas" class="hidden space-y-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-brand-black">Izin Melintas Korwil</h2>
+                        <p class="text-xs text-gray-500">Protokol silaturahmi & pengawalan lintas wilayah</p>
+                    </div>
+                    <button onclick="toggleCrossingForm()" class="px-3.5 py-2 rounded-xl bg-brand-red text-white text-xs font-bold flex items-center space-x-1 shadow">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        <span>Lapor Melintas</span>
+                    </button>
+                </div>
+
+                <form id="crossingForm" onsubmit="submitCrossingNotice(event)" class="hidden bg-white rounded-3xl p-4 app-shadow border-2 border-brand-black space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                        <h3 class="text-xs font-extrabold text-brand-black uppercase">Form Pemberitahuan Melintas</h3>
+                        <button type="button" onclick="toggleCrossingForm()" class="text-gray-400 hover:text-brand-red"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Korwil Asal *</label>
+                            <select id="crossOrigin" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold">
+                                <option value="JABODETABEK">Jabodetabek</option>
+                                <option value="JAWA BARAT">Jawa Barat</option>
+                                <option value="JAWA TENGAH & DIY">Jateng & DIY</option>
+                                <option value="JAWA TIMUR">Jawa Timur</option>
+                                <option value="SUMATERA">Sumatera</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Wilayah Dilintasi *</label>
+                            <select id="crossTarget" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold">
+                                <option value="JAWA TENGAH & DIY">Jateng & DIY</option>
+                                <option value="JAWA BARAT">Jawa Barat</option>
+                                <option value="JAWA TIMUR">Jawa Timur</option>
+                                <option value="JABODETABEK">Jabodetabek</option>
+                                <option value="SUMATERA">Sumatera</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Ketua Rombongan *</label>
+                            <input type="text" id="crossLeader" required placeholder="Gus Fatih (001)" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Jumlah Motor *</label>
+                            <input type="number" id="crossCount" required min="1" value="5" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Rute & Estimasi Waktu Melintas *</label>
+                        <input type="text" id="crossRoute" required placeholder="Jalur Selatan Purwokerto - Purbalingga, Pukul 19.00 WIB" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-medium">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-green text-white font-extrabold text-xs uppercase tracking-wider shadow">
+                        Kirim Pemberitahuan ke Anggota Wilayah
+                    </button>
+                </form>
+
+                <div id="crossingListContainer" class="space-y-3"></div>
+            </section>
+
+            <!-- ==================== VIEW 9: INFO KLUB (AGENDA, KAS, BENGKEL) ==================== -->
+            <section id="view-klub" class="hidden space-y-5">
+                <div>
+                    <h2 class="text-lg font-extrabold text-brand-black">Ekosistem & Info Klub</h2>
+                    <p class="text-xs text-gray-500">Agenda Touring Spiritual, Kas Baksos & Bengkel Rekanan</p>
+                </div>
+
+                <div class="flex bg-white p-1.5 rounded-2xl border border-gray-200 app-shadow">
+                    <button onclick="switchClubSubTab('agenda')" id="clubTabAgenda" class="flex-1 py-2 rounded-xl text-xs font-bold bg-brand-black text-white transition">Agenda</button>
+                    <button onclick="switchClubSubTab('kas')" id="clubTabKas" class="flex-1 py-2 rounded-xl text-xs font-bold text-gray-500 transition">Kas & Baksos</button>
+                    <button onclick="switchClubSubTab('bengkel')" id="clubTabBengkel" class="flex-1 py-2 rounded-xl text-xs font-bold text-gray-500 transition">Bengkel 24J</button>
+                </div>
+
+                <!-- Sub-tab Agenda -->
+                <div id="club-sub-agenda" class="space-y-3">
+                    <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-red-50 text-brand-red text-[10px] font-extrabold">TOURING SPIRITUAL</span>
+                            <span class="text-[11px] font-bold text-gray-500">20 Des 2026</span>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-brand-black">Subuh Berjamaah & Baksos Kaki Gunung Slamet</h4>
+                        <p class="text-xs text-gray-600">Titik Kumpul: Masjid Agung Purbalingga • Pukul 04.00 WIB</p>
+                        <button onclick="rsvpEvent(this)" class="w-full py-2 rounded-xl bg-brand-black text-white text-xs font-bold transition">
+                            Konfirmasi Hadir (RSVP)
+                        </button>
+                    </div>
+                    <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-green-50 text-brand-green text-[10px] font-extrabold">KOPDAR GABUNGAN</span>
+                            <span class="text-[11px] font-bold text-gray-500">03 Jan 2027</span>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-brand-black">Silaturahmi Korwil Jateng - Jabar & Santunan</h4>
+                        <p class="text-xs text-gray-600">Lokasi: Rest Area Banjarpatroman • Pukul 19.30 WIB</p>
+                        <button onclick="rsvpEvent(this)" class="w-full py-2 rounded-xl bg-brand-black text-white text-xs font-bold transition">
+                            Konfirmasi Hadir (RSVP)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-tab Kas & Baksos -->
+                <div id="club-sub-kas" class="hidden space-y-3">
+                    <div class="bg-gradient-to-r from-brand-green to-emerald-800 text-white p-5 rounded-3xl shadow-lg">
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-green-100">Saldo Kas Sosial & Darurat SRI1368</span>
+                        <h3 class="text-2xl font-extrabold mt-1">Rp 18.450.000</h3>
+                        <p class="text-[11px] text-green-100 mt-1">Transparansi Dana Baksos, Santunan & Bantuan Laka Lantas Anggota</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 space-y-2 text-xs">
+                        <div class="flex justify-between py-1.5 border-b border-gray-100">
+                            <span class="text-gray-600">Infaq Kopdar Gabungan</span>
+                            <strong class="text-brand-green">+ Rp 2.500.000</strong>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-gray-100">
+                            <span class="text-gray-600">Santunan Anak Yatim Dieng</span>
+                            <strong class="text-brand-red">- Rp 1.750.000</strong>
+                        </div>
+                        <div class="flex justify-between py-1.5">
+                            <span class="text-gray-600">Bantuan Towing Anggota</span>
+                            <strong class="text-brand-red">- Rp 500.000</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab Bengkel 24 Jam -->
+                <div id="club-sub-bengkel" class="hidden space-y-3">
+                    <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded bg-brand-green text-white text-[9px] font-extrabold">SIAGA 24 JAM</span>
+                            <span class="text-[10px] font-bold text-gray-500">Jateng & DIY</span>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-brand-black">Bengkel Rekanan SRI - Jaya Motor Purbalingga</h4>
+                        <p class="text-xs text-gray-600">Jl. Raya Kemangkon No. 45 • Mekanik: Kang Rudi (0812-3456-7890)</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded bg-brand-green text-white text-[9px] font-extrabold">TOWING & STORING</span>
+                            <span class="text-[10px] font-bold text-gray-500">Jawa Barat</span>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-brand-black">SRI Rescue Towing Bandung - Nagreg</h4>
+                        <p class="text-xs text-gray-600">Standby Jalur Selatan • Hotline: 0857-1368-1368</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 10: GALERI FOTO & VIDEO KEGIATAN ==================== -->
+            <section id="view-galeri" class="hidden space-y-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-brand-black">Galeri Kegiatan SRI1368</h2>
+                        <p class="text-xs text-gray-500">Dokumentasi Touring Spiritual, Baksos & Kopdar Nasional</p>
+                    </div>
+                    <button onclick="toggleGalleryForm()" class="px-3.5 py-2 rounded-xl bg-brand-red text-white text-xs font-bold flex items-center space-x-1 shadow">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Upload</span>
+                    </button>
+                </div>
+
+                <form id="galleryUploadForm" onsubmit="submitGalleryItem(event)" class="hidden bg-white rounded-3xl p-4 app-shadow border-2 border-brand-black space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                        <h3 class="text-xs font-extrabold text-brand-black uppercase">Tambah Dokumentasi Kegiatan</h3>
+                        <button type="button" onclick="toggleGalleryForm()" class="text-gray-400 hover:text-brand-red"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Jenis Media *</label>
+                            <select id="galMediaType" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold">
+                                <option value="FOTO">📷 Foto Kegiatan</option>
+                                <option value="VIDEO">🎬 Video Dokumentasi</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1">Wilayah / Korwil *</label>
+                            <select id="galKorwil" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold">
+                                <option value="NASIONAL">Nasional SRI1368</option>
+                                <option value="JABODETABEK">Korwil Jabodetabek</option>
+                                <option value="JAWA BARAT">Korwil Jawa Barat</option>
+                                <option value="JAWA TENGAH & DIY">Korwil Jateng & DIY</option>
+                                <option value="JAWA TIMUR">Korwil Jawa Timur</option>
+                                <option value="SUMATERA">Korwil Sumatera</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Judul Kegiatan *</label>
+                        <input type="text" id="galTitle" required placeholder="Contoh: Touring Subuh & Baksos Dieng" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">URL Foto atau Link Video (YouTube / MP4) *</label>
+                        <input type="url" id="galUrl" required placeholder="https://..." class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Keterangan Singkat *</label>
+                        <input type="text" id="galDesc" required placeholder="Deskripsi singkat momen kegiatan..." class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-medium">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-green text-white font-extrabold text-xs uppercase tracking-wider shadow">
+                        Publikasikan ke Galeri
+                    </button>
+                </form>
+
+                <div class="flex bg-white p-1.5 rounded-2xl border border-gray-200 app-shadow">
+                    <button onclick="filterGallery('ALL')" id="galTabAll" class="flex-1 py-2 rounded-xl text-xs font-bold bg-brand-black text-white transition">Semua Media</button>
+                    <button onclick="filterGallery('FOTO')" id="galTabFoto" class="flex-1 py-2 rounded-xl text-xs font-bold text-gray-500 transition">Foto</button>
+                    <button onclick="filterGallery('VIDEO')" id="galTabVideo" class="flex-1 py-2 rounded-xl text-xs font-bold text-gray-500 transition">Video</button>
+                </div>
+
+                <div id="galleryGridContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </section>
+
+        </main>
+
+        <!-- ==================== ANDROID BOTTOM NAVIGATION BAR (MODE USER) ==================== -->
+        <nav id="userBottomNav" class="fixed bottom-0 w-full max-w-md md:max-w-2xl lg:max-w-4xl bg-white border-t border-gray-200 px-3 py-2 flex items-center justify-around z-30 bottom-nav-shadow rounded-t-3xl">
+            <button onclick="navigateTo('home')" id="nav-btn-home" class="flex flex-col items-center justify-center py-1 px-2 text-brand-red transition">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Beranda</span>
+            </button>
+
+            <button onclick="navigateTo('maps')" id="nav-btn-maps" class="flex flex-col items-center justify-center py-1 px-2 text-gray-400 hover:text-brand-black transition relative">
+                <span id="navMapsAlertDot" class="hidden absolute top-1 right-2 w-2 h-2 rounded-full bg-brand-red animate-ping"></span>
+                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Peta & SOS</span>
+            </button>
+
+            <button onclick="navigateTo('kta-saya')" id="nav-btn-kta-saya" class="flex flex-col items-center justify-center -mt-7">
+                <div class="w-14 h-14 rounded-2xl bg-brand-red text-white flex items-center justify-center shadow-lg border-4 border-white hover:bg-brand-darkred transition">
+                    <i data-lucide="credit-card" class="w-6 h-6"></i>
+                </div>
+                <span class="text-[10px] font-extrabold text-brand-black mt-1">KTA Saya</span>
+            </button>
+
+            <button onclick="navigateTo('melintas')" id="nav-btn-melintas" class="flex flex-col items-center justify-center py-1 px-2 text-gray-400 hover:text-brand-black transition">
+                <i data-lucide="route" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Melintas</span>
+            </button>
+
+            <button onclick="navigateTo('anggota')" id="nav-btn-anggota" class="flex flex-col items-center justify-center py-1 px-2 text-gray-400 hover:text-brand-black transition">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Anggota</span>
+            </button>
+        </nav>
+
+        <!-- ==================== ANDROID BOTTOM NAVIGATION BAR (MODE ADMIN TERPISAH) ==================== -->
+        <nav id="adminBottomNav" class="hidden fixed bottom-0 w-full max-w-md md:max-w-2xl lg:max-w-4xl bg-brand-black text-white border-t border-gray-800 px-2 py-2 flex items-center justify-around z-30 bottom-nav-shadow rounded-t-3xl">
+            <button onclick="switchAdminSection('ringkasan')" id="admNav-ringkasan" class="flex flex-col items-center justify-center py-1 px-2 text-brand-green transition">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Dashboard</span>
+            </button>
+
+            <button onclick="switchAdminSection('verifikasi')" id="admNav-verifikasi" class="flex flex-col items-center justify-center py-1 px-2 text-gray-400 hover:text-white transition relative">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Verifikasi</span>
+            </button>
+
+            <button onclick="switchAdminSection('operasional')" id="admNav-operasional" class="flex flex-col items-center justify-center py-1 px-2 text-gray-400 hover:text-white transition">
+                <i data-lucide="siren" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">SOS/Lintas</span>
+            </button>
+
+            <button onclick="switchAdminSection('pengaturan')" id="admNav-pengaturan" class="flex flex-col items-center justify-center py-1 px-2 text-gray-400 hover:text-white transition">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Pengaturan</span>
+            </button>
+
+            <button onclick="toggleAdminSidebar()" class="flex flex-col items-center justify-center py-1 px-2 text-brand-red hover:text-red-400 transition">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+                <span class="text-[10px] font-extrabold mt-1">Sidebar</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ==================== MODAL LOGIN DASHBOARD ADMIN ==================== -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border-2 border-brand-black">
+            <div class="bg-brand-black text-white p-4 flex items-center justify-between border-b-4 border-brand-red">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-brand-green"></i>
+                    <h3 class="font-extrabold text-sm uppercase tracking-wider">Login Pengurus SRI1368</h3>
+                </div>
+                <button onclick="closeAdminLoginModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="submitAdminLogin(event)" class="p-5 space-y-3.5">
+                <p class="text-xs text-gray-600">Halaman ini khusus untuk pengurus yang berwenang melakukan verifikasi KTA dan kontrol operasional.</p>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Pilih Jabatan Pengurus *</label>
+                    <select id="loginAdminRole" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-bold text-brand-black">
+                        <option value="KORWIL">🛡️ Koordinator Wilayah (Korwil)</option>
+                        <option value="KETUM">👑 Ketua Umum Pusat (Ketum)</option>
+                        <option value="ADMIN">⚙️ Super Admin Pusat</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">PIN Otorisasi Pengurus *</label>
+                    <input type="password" id="loginAdminPin" required placeholder="Masukkan PIN (Default: 1368)" value="1368" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2.5 text-center text-sm font-mono font-extrabold tracking-widest focus:outline-none focus:border-brand-red">
+                    <span class="block text-[10px] text-gray-400 mt-1 text-center">PIN Simulasi Pengurus: <strong class="text-brand-black">1368</strong></span>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-brand-black hover:bg-gray-800 text-white font-extrabold text-xs uppercase tracking-wider shadow-lg transition">
+                    Masuk ke Dashboard Admin →
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KIRIM MAYDAY DARURAT ==================== -->
+    <div id="maydayModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border-2 border-brand-red">
+            <div class="bg-brand-red text-white p-4 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="siren" class="w-5 h-5"></i>
+                    <h3 class="font-extrabold text-sm uppercase tracking-wider">Kirim Sinyal MAYDAY</h3>
+                </div>
+                <button onclick="closeMaydayModal()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="broadcastMayday(event)" class="p-5 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Identitas Pelapor *</label>
+                    <select id="maydaySender" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-brand-black"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Jenis Kendala Darurat *</label>
+                    <select id="maydayType" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-brand-red">
+                        <option value="TROUBLE MESIN / BAN BOCOR">🔧 Trouble Mesin / Ban Bocor</option>
+                        <option value="LAKA LANTAS / BUTUH EVAKUASI">🚑 Laka Lantas / Butuh Evakuasi</option>
+                        <option value="KEHABISAN BBM / TERSESAT">⛽ Kehabisan BBM / Jalur Rawan</option>
+                        <option value="BUTUH PENGAWALAN MEDIS">🏥 Butuh Pengawalan Medis</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Patokan Lokasi Saat Ini *</label>
+                    <input type="text" id="maydayLocationDesc" required placeholder="Contoh: Jl. Raya Kemangkon Purbalingga depan SPBU" class="w-full bg-slate-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-medium">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-brand-red hover:bg-brand-darkred text-white font-extrabold text-xs uppercase tracking-wider shadow-lg transition">
+                    🚨 SIARKAN SINYAL SOS SEKARANG
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL LIGHTBOX PREVIEW GALERI ==================== -->
+    <div id="galleryLightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeGalleryLightbox()">
+        <div class="bg-brand-black text-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border border-gray-700" onclick="event.stopPropagation()">
+            <div class="px-4 py-3 flex items-center justify-between border-b border-gray-800">
+                <span id="lightboxBadge" class="px-2 py-0.5 rounded bg-brand-red text-[10px] font-extrabold uppercase">FOTO</span>
+                <button onclick="closeGalleryLightbox()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="lightboxMediaContainer" class="bg-black flex items-center justify-center max-h-[65vh] overflow-hidden"></div>
+            <div class="p-4 space-y-1">
+                <h3 id="lightboxTitle" class="text-sm font-extrabold text-white"></h3>
+                <p id="lightboxDesc" class="text-xs text-gray-300"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== COMPLETE JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // 0. PWA INSTALL PROMPT & BANNER HANDLER
+        let deferredPWAPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPWAPrompt = e;
+            const headerBtn = document.getElementById('btnInstallPWA');
+            if (headerBtn) headerBtn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPWAPrompt = null;
+            skipPWAInstallBanner();
+            const headerBtn = document.getElementById('btnInstallPWA');
+            if (headerBtn) headerBtn.classList.add('hidden');
+            showSnackbar("Aplikasi SRI1368 berhasil terpasang di perangkat Anda!", "success");
+        });
+
+        function skipPWAInstallBanner() {
+            const banner = document.getElementById('pwaTopInstallBanner');
+            if (banner) banner.classList.add('hidden');
+            const headerBtn = document.getElementById('btnInstallPWA');
+            if (headerBtn) headerBtn.classList.remove('hidden');
+        }
+
+        async function triggerPWAInstall() {
+            if (deferredPWAPrompt) {
+                deferredPWAPrompt.prompt();
+                const { outcome } = await deferredPWAPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    skipPWAInstallBanner();
+                }
+                deferredPWAPrompt = null;
+            } else {
+                showSnackbar("Cara Install: Ketuk menu titik tiga (⋮) di pojok kanan browser HP Anda, lalu pilih 'Tambahkan ke Layar Utama / Install App'.", "info");
+            }
+        }
+
+        // 1. AUDIO ALARM WEB AUDIO API
+        function playEmergencyBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(780, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.35);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.45);
+            } catch (e) {}
+        }
+
+        // 2. DATABASE ANGGOTA & PENYIMPANAN LOKAL AMAN
+        const STORAGE_KEY_MEMBERS = 'sri1368_members_v5';
+        const STORAGE_KEY_MAYDAY = 'sri1368_mayday_v5';
+        const STORAGE_KEY_CROSSING = 'sri1368_crossing_v5';
+        const STORAGE_KEY_GALLERY = 'sri1368_gallery_v5';
+        const STORAGE_KEY_SETTINGS = 'sri1368_settings_v5';
+
+        const defaultAppSettings = {
+            motto: "Satu Aspal, Satu Iman, Satu Tujuan.",
+            adminPin: "1368",
+            regStatus: "OPEN",
+            maydaySound: true
+        };
+
+        const defaultMembersData = [
+            {
+                id: 1,
+                nra: "SRI-1368-001",
+                name: "Ahmad Fatih Maulana",
+                nickname: "Gus Fatih",
+                korwil: "JABODETABEK",
+                blood: "O",
+                bike: "Yamaha XMAX 250",
+                plate: "B 1368 SRI",
+                phone: "081213680001",
+                emergency: "Siti Aminah (Istri) - 081299887766",
+                photo: "https://placehold.co/300x360/111827/FFFFFF?text=Gus+Fatih",
+                korwilApproved: true,
+                korwilApprover: "Korwil Jabodetabek",
+                ketumApproved: true,
+                ketumApprover: "KH. Ridwan Kamiluddin (Ketum)",
+                token: "VER-SRI-1368-001-SAH",
+                lat: -6.2088,
+                lng: 106.8456
+            },
+            {
+                id: 2,
+                nra: "SRI-1368-002",
+                name: "Rangga Saputra Pratama",
+                nickname: "Kang Rangga",
+                korwil: "JAWA BARAT",
+                blood: "A",
+                bike: "Honda CB150X",
+                plate: "D 4512 JBR",
+                phone: "085722334455",
+                emergency: "Dedi Saputra (Ayah) - 085711223344",
+                photo: "https://placehold.co/300x360/991B1B/FFFFFF?text=Kang+Rangga",
+                korwilApproved: true,
+                korwilApprover: "Korwil Jawa Barat",
+                ketumApproved: true,
+                ketumApprover: "KH. Ridwan Kamiluddin (Ketum)",
+                token: "VER-SRI-1368-002-SAH",
+                lat: -6.9175,
+                lng: 107.6191
+            },
+            {
+                id: 3,
+                nra: "SRI-1368-003",
+                name: "Arif Hidayatulloh",
+                nickname: "Mas Arif",
+                korwil: "JAWA TENGAH & DIY",
+                blood: "B",
+                bike: "Kawasaki Versys-X 250",
+                plate: "R 2890 PB",
+                phone: "081390112233",
+                emergency: "Nurul Hidayah (Istri) - 081390445566",
+                photo: "https://placehold.co/300x360/16A34A/FFFFFF?text=Mas+Arif",
+                korwilApproved: true,
+                korwilApprover: "Korwil Jateng & DIY",
+                ketumApproved: true,
+                ketumApprover: "KH. Ridwan Kamiluddin (Ketum)",
+                token: "VER-SRI-1368-003-SAH",
+                lat: -7.4567,
+                lng: 109.3891
+            },
+            {
+                id: 4,
+                nra: "SRI-1368-004",
+                name: "Dimas Bayu Nugroho",
+                nickname: "Bro Dimas",
+                korwil: "JAWA TIMUR",
+                blood: "AB",
+                bike: "Yamaha MT-25",
+                plate: "L 6712 JTM",
+                phone: "082144556677",
+                emergency: "Rina Wulandari (Istri) - 082177889900",
+                photo: "https://placehold.co/300x360/1F2937/FFFFFF?text=Bro+Dimas",
+                korwilApproved: true,
+                korwilApprover: "Korwil Jawa Timur",
+                ketumApproved: false,
+                ketumApprover: "",
+                token: "PEN-SRI-1368-004-KETUM",
+                lat: -7.2575,
+                lng: 112.7521
+            },
+            {
+                id: 5,
+                nra: "SRI-1368-005",
+                name: "Hendra Wijaya Kusuma",
+                nickname: "Bang Hendra",
+                korwil: "SUMATERA",
+                blood: "O",
+                bike: "Honda ADV 160",
+                plate: "BM 3190 SMT",
+                phone: "081266778899",
+                emergency: "Sari Dewi (Istri) - 081255443322",
+                photo: "https://placehold.co/300x360/DC2626/FFFFFF?text=Bang+Hendra",
+                korwilApproved: false,
+                korwilApprover: "",
+                ketumApproved: false,
+                ketumApprover: "",
+                token: "PEN-SRI-1368-005-KORWIL",
+                lat: 0.5071,
+                lng: 101.4478
+            }
+        ];
+
+        const defaultMaydayAlerts = [
+            {
+                id: 101,
+                sender: "Mas Arif (SRI-1368-003)",
+                korwil: "JAWA TENGAH & DIY",
+                type: "TROUBLE MESIN / BAN BOCOR",
+                locationDesc: "Jalur Lingkar Selatan Kemangkon, Purbalingga",
+                lat: -7.4612,
+                lng: 109.3945,
+                time: "5 menit lalu",
+                responders: ["Bro Wahyu (008)"],
+                resolved: false
+            }
+        ];
+
+        const defaultCrossingNotices = [
+            {
+                id: 201,
+                origin: "JABODETABEK",
+                target: "JAWA TENGAH & DIY",
+                leader: "Gus Fatih (SRI-1368-001)",
+                count: 6,
+                route: "Jalur Selatan Ajibarang - Purwokerto - Purbalingga (Est. Pukul 19.30 WIB)",
+                lat: -7.4310,
+                lng: 109.2478,
+                welcomedBy: ["Mas Arif (Jateng)"],
+                status: "MELINTAS AKTIF"
+            },
+            {
+                id: 202,
+                origin: "JAWA TIMUR",
+                target: "JAWA BARAT",
+                leader: "Bro Dimas (SRI-1368-004)",
+                count: 4,
+                route: "Pantura Cirebon - Subang - Bandung (Est. Besok 08.00 WIB)",
+                lat: -6.7320,
+                lng: 108.5523,
+                welcomedBy: [],
+                status: "TERJADWAL"
+            }
+        ];
+
+        const defaultGalleryItems = [
+            {
+                id: 301,
+                type: "FOTO",
+                korwil: "NASIONAL",
+                title: "Touring Subuh & Silaturahmi Akbar Dieng",
+                desc: "Pelepasan rombongan touring spiritual bersama seluruh Korwil se-Jawa.",
+                url: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800&fit=crop",
+                thumb: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&fit=crop",
+                date: "10 Des 2026",
+                likes: 34
+            },
+            {
+                id: 302,
+                type: "VIDEO",
+                korwil: "JAWA TENGAH & DIY",
+                title: "Aftermovie Kopdar & Kajian Adab Berkendara",
+                desc: "Dokumentasi video kebersamaan riders SRI1368 Purbalingga & Purwokerto.",
+                url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+                thumb: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=600&fit=crop",
+                date: "04 Des 2026",
+                likes: 52
+            },
+            {
+                id: 303,
+                type: "FOTO",
+                korwil: "JAWA BARAT",
+                title: "Bakti Sosial & Santunan Jalur Selatan",
+                desc: "Penyaluran donasi kas sosial SRI1368 untuk warga dan anak yatim.",
+                url: "https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?w=800&fit=crop",
+                thumb: "https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?w=600&fit=crop",
+                date: "28 Nov 2026",
+                likes: 41
+            },
+            {
+                id: 304,
+                type: "VIDEO",
+                korwil: "JABODETABEK",
+                title: "Night Ride & Rolling Thunder Persaudaraan",
+                desc: "Kawal tertib lalu lintas menuju titik kumpul masjid agung.",
+                url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+                thumb: "https://images.unsplash.com/photo-1609630875171-b1321377ee65?w=600&fit=crop",
+                date: "19 Nov 2026",
+                likes: 29
+            }
+        ];
+
+        function loadFromLocal(key, fallback) {
+            try {
+                const raw = window.localStorage ? window.localStorage.getItem(key) : null;
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(fallback));
+        }
+
+        function saveAllToLocal() {
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem(STORAGE_KEY_MEMBERS, JSON.stringify(membersData));
+                    window.localStorage.setItem(STORAGE_KEY_MAYDAY, JSON.stringify(maydayAlerts));
+                    window.localStorage.setItem(STORAGE_KEY_CROSSING, JSON.stringify(crossingNotices));
+                    window.localStorage.setItem(STORAGE_KEY_GALLERY, JSON.stringify(galleryItems));
+                }
+            } catch (e) {}
+        }
+
+        let membersData = loadFromLocal(STORAGE_KEY_MEMBERS, defaultMembersData);
+        let maydayAlerts = loadFromLocal(STORAGE_KEY_MAYDAY, defaultMaydayAlerts);
+        let crossingNotices = loadFromLocal(STORAGE_KEY_CROSSING, defaultCrossingNotices);
+        let galleryItems = loadFromLocal(STORAGE_KEY_GALLERY, defaultGalleryItems);
+        let appSettings = (() => {
+            try {
+                const raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY_SETTINGS) : null;
+                if (raw) return { ...defaultAppSettings, ...JSON.parse(raw) };
+            } catch (e) {}
+            return { ...defaultAppSettings };
+        })();
+
+        let sriMapInstance = null;
+        let mapMarkersLayer = null;
+        let currentUserRole = "MEMBER";
+        let isAdminWorkspace = false;
+        let currentAdminFilter = "ALL";
+        let currentAdminSection = "ringkasan";
+        let currentGalleryFilter = "ALL";
+
+        function resetDemoData() {
+            membersData = JSON.parse(JSON.stringify(defaultMembersData));
+            maydayAlerts = JSON.parse(JSON.stringify(defaultMaydayAlerts));
+            crossingNotices = JSON.parse(JSON.stringify(defaultCrossingNotices));
+            galleryItems = JSON.parse(JSON.stringify(defaultGalleryItems));
+            appSettings = { ...defaultAppSettings };
+            saveAllToLocal();
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(appSettings));
+                }
+            } catch (e) {}
+            applyAppSettingsToUI();
+            loadSettingsToForm();
+            refreshAllData();
+            if (sriMapInstance) initOrRefreshMap();
+            showSnackbar("Data aplikasi telah dikembalikan ke pengaturan awal.", "info");
+        }
+
+        // 3. SNACKBAR & NAVIGATION
+        function showSnackbar(text, type = "success") {
+            const bar = document.getElementById('snackbar');
+            const iconBox = document.getElementById('snackbar-icon');
+            const textEl = document.getElementById('snackbar-text');
+            if (!bar || !textEl) return;
+
+            textEl.innerText = text;
+            iconBox.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 " +
+                (type === "error" ? "bg-brand-red" : (type === "info" ? "bg-blue-600" : "bg-brand-green"));
+
+            bar.classList.remove('opacity-0', '-translate-y-6', 'pointer-events-none');
+            setTimeout(() => {
+                bar.classList.add('opacity-0', '-translate-y-6', 'pointer-events-none');
+            }, 3200);
+        }
+
+        function navigateTo(viewName) {
+            if (viewName !== 'kta-saya' && typeof stopCameraScanner === 'function') {
+                stopCameraScanner();
+            }
+
+            const views = ['home', 'anggota', 'kta-saya', 'daftar', 'scan-qr', 'admin', 'maps', 'melintas', 'klub', 'galeri'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+            const targetView = document.getElementById(`view-${viewName}`);
+            if (targetView) targetView.classList.remove('hidden');
+
+            ['home', 'maps', 'melintas', 'anggota'].forEach(btnId => {
+                const btn = document.getElementById(`nav-btn-${btnId}`);
+                if (btn) {
+                    btn.className = (btnId === viewName)
+                        ? "flex flex-col items-center justify-center py-1 px-2 text-brand-red transition relative"
+                        : "flex flex-col items-center justify-center py-1 px-2 text-gray-400 hover:text-brand-black transition relative";
+                }
+            });
+
+            if (viewName === 'kta-saya') {
+                populateKTASelector();
+                const sel = document.getElementById('ktaMemberSelector');
+                if (sel && sel.value) renderKTACard(sel.value);
+            }
+            if (viewName === 'maps') {
+                setTimeout(initOrRefreshMap, 150);
+                renderMaydayList();
+            }
+            if (viewName === 'melintas') renderCrossingList();
+            if (viewName === 'galeri') renderGalleryGrid();
+            if (viewName === 'admin') renderAdminList();
+            if (viewName === 'anggota') renderMemberList();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // PEMISAHAN WORKSPACE USER & DASHBOARD ADMIN COMMAND CENTER
+        function toggleAdminSidebar(forceState) {
+            const drawer = document.getElementById('adminSidebarDrawer');
+            const backdrop = document.getElementById('adminSidebarBackdrop');
+            if (!drawer) return;
+            const willOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('-translate-x-full');
+            if (willOpen) {
+                drawer.classList.remove('-translate-x-full');
+                if (backdrop) backdrop.classList.remove('hidden');
+            } else {
+                drawer.classList.add('-translate-x-full');
+                if (backdrop) backdrop.classList.add('hidden');
+            }
+        }
+
+        function openAdminLoginModal() {
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+
+        function submitAdminLogin(e) {
+            e.preventDefault();
+            const pin = (document.getElementById('loginAdminPin').value || "").trim();
+            if (pin !== appSettings.adminPin) {
+                showSnackbar("PIN Otorisasi Pengurus salah!", "error");
+                return;
+            }
+            const selectedRole = document.getElementById('loginAdminRole').value;
+            closeAdminLoginModal();
+            enterAdminWorkspace(selectedRole);
+        }
+
+        function enterAdminWorkspace(role) {
+            isAdminWorkspace = true;
+            currentUserRole = role || "KORWIL";
+
+            const labels = {
+                KORWIL: "Koordinator Wilayah",
+                KETUM: "Ketua Umum Pusat",
+                ADMIN: "Super Admin Pusat"
+            };
+
+            document.getElementById('btnOpenAdminLogin').classList.add('hidden');
+            document.getElementById('adminHeaderControls').classList.remove('hidden');
+            document.getElementById('userBottomNav').classList.add('hidden');
+            document.getElementById('adminBottomNav').classList.remove('hidden');
+
+            const banner = document.getElementById('activeRoleBanner');
+            if (banner) banner.innerHTML = `Dashboard Admin: <strong class="text-brand-green">${labels[currentUserRole]}</strong>`;
+
+            const admSel = document.getElementById('adminRoleSelector');
+            if (admSel) admSel.value = currentUserRole;
+            const badge = document.getElementById('adminJabatanBadge');
+            if (badge) badge.innerText = currentUserRole;
+
+            loadSettingsToForm();
+            navigateTo('admin');
+            switchAdminSection('ringkasan');
+            showSnackbar(`Selamat datang di Command Center Admin (${labels[currentUserRole]})`, "success");
+        }
+
+        function exitAdminWorkspace() {
+            isAdminWorkspace = false;
+            currentUserRole = "MEMBER";
+            toggleAdminSidebar(false);
+
+            document.getElementById('btnOpenAdminLogin').classList.remove('hidden');
+            document.getElementById('adminHeaderControls').classList.add('hidden');
+            document.getElementById('userBottomNav').classList.remove('hidden');
+            document.getElementById('adminBottomNav').classList.add('hidden');
+
+            const banner = document.getElementById('activeRoleBanner');
+            if (banner) banner.innerHTML = `Halaman User: <strong>Anggota & Publik</strong>`;
+
+            navigateTo('home');
+            showSnackbar("Kembali ke tampilan Halaman User", "info");
+        }
+
+        function switchAdminAuthority() {
+            const admSel = document.getElementById('adminRoleSelector');
+            if (!admSel) return;
+            currentUserRole = admSel.value;
+            const labels = {
+                KORWIL: "Koordinator Wilayah",
+                KETUM: "Ketua Umum Pusat",
+                ADMIN: "Super Admin Pusat"
+            };
+            const badge = document.getElementById('adminJabatanBadge');
+            if (badge) badge.innerText = currentUserRole;
+            const banner = document.getElementById('activeRoleBanner');
+            if (banner) banner.innerHTML = `Dashboard Admin: <strong class="text-brand-green">${labels[currentUserRole]}</strong>`;
+            renderAdminList();
+            showSnackbar(`Otoritas Admin diubah ke ${labels[currentUserRole]}`, "info");
+        }
+
+        function switchAdminSection(sec) {
+            currentAdminSection = sec;
+            toggleAdminSidebar(false);
+            const titles = {
+                ringkasan: "Ringkasan & Analitik Klub",
+                verifikasi: "Otorisasi & Verifikasi KTA",
+                operasional: "Kontrol Darurat SOS & Izin Melintas",
+                konten: "Moderasi Galeri & Dokumentasi",
+                pengaturan: "Pengaturan & Konfigurasi Aplikasi"
+            };
+            const headerTitle = document.getElementById('adminSectionHeaderTitle');
+            if (headerTitle && titles[sec]) headerTitle.innerText = titles[sec];
+
+            ['ringkasan', 'verifikasi', 'operasional', 'konten', 'pengaturan'].forEach(s => {
+                const box = document.getElementById(`adm-section-${s}`);
+                const sideBtn = document.getElementById(`admSide-${s}`);
+                const navBtn = document.getElementById(`admNav-${s}`);
+                if (box) box.classList.toggle('hidden', s !== sec);
+                if (sideBtn) {
+                    sideBtn.className = (s === sec)
+                        ? "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-extrabold bg-brand-red text-white transition"
+                        : "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-gray-300 hover:bg-white/10 transition";
+                }
+                if (navBtn) {
+                    navBtn.className = (s === sec)
+                        ? "flex flex-col items-center justify-center py-1 px-2 text-brand-green transition"
+                        : "flex flex-col items-center justify-center py-1 px-2 text-gray-400 hover:text-white transition";
+                }
+            });
+            if (sec === 'pengaturan') loadSettingsToForm();
+            renderAdminList();
+        }
+
+        function loadSettingsToForm() {
+            const mottoEl = document.getElementById('setClubMotto');
+            const pinEl = document.getElementById('setAdminPin');
+            const regEl = document.getElementById('setRegStatus');
+            const sndEl = document.getElementById('setMaydaySound');
+            if (mottoEl) mottoEl.value = appSettings.motto;
+            if (pinEl) pinEl.value = appSettings.adminPin;
+            if (regEl) regEl.value = appSettings.regStatus;
+            if (sndEl) sndEl.checked = !!appSettings.maydaySound;
+        }
+
+        function saveAppSettings(e) {
+            e.preventDefault();
+            appSettings.motto = (document.getElementById('setClubMotto')?.value || "").trim() || defaultAppSettings.motto;
+            appSettings.adminPin = (document.getElementById('setAdminPin')?.value || "").trim() || "1368";
+            appSettings.regStatus = document.getElementById('setRegStatus')?.value || "OPEN";
+            appSettings.maydaySound = !!document.getElementById('setMaydaySound')?.checked;
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(appSettings));
+                }
+            } catch (err) {}
+            applyAppSettingsToUI();
+            showSnackbar("Pengaturan aplikasi berhasil disimpan!", "success");
+        }
+
+        function applyAppSettingsToUI() {
+            const heroTitle = document.getElementById('heroMottoHeading');
+            if (heroTitle) heroTitle.innerText = appSettings.motto;
+        }
+
+        function exportBackupJSON() {
+            const backupObj = {
+                exportedAt: new Date().toISOString(),
+                members: membersData,
+                mayday: maydayAlerts,
+                crossing: crossingNotices,
+                gallery: galleryItems,
+                settings: appSettings
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupObj, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `SRI1368_Backup_${new Date().toISOString().slice(0, 10)}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showSnackbar("File backup database JSON berhasil diunduh!", "success");
+        }
+
+        // 4. REFRESH STATISTIK & BERANDA
+        function refreshAllData() {
+            const total = membersData.length;
+            const active = membersData.filter(m => m.korwilApproved && m.ketumApproved).length;
+            const pendingKorwil = membersData.filter(m => !m.korwilApproved).length;
+            const pendingKetum = membersData.filter(m => m.korwilApproved && !m.ketumApproved).length;
+            const pending = total - active;
+
+            const elTotal = document.getElementById('home-stat-total');
+            const elActive = document.getElementById('home-stat-active');
+            const elPending = document.getElementById('home-stat-pending');
+            const elHeaderCount = document.getElementById('headerMemberCount');
+
+            if (elTotal) elTotal.innerText = total;
+            if (elActive) elActive.innerText = active;
+            if (elPending) elPending.innerText = pending;
+            if (elHeaderCount) elHeaderCount.innerText = `${total} Riders`;
+
+            const headerBadge = document.getElementById('headerAdminBadge');
+            if (headerBadge) {
+                if (pending > 0) {
+                    headerBadge.innerText = pending;
+                    headerBadge.classList.remove('hidden');
+                } else {
+                    headerBadge.classList.add('hidden');
+                }
+            }
+
+            // Statistik khusus Dashboard Admin
+            const admTotal = document.getElementById('adm-stat-total');
+            const admKorwil = document.getElementById('adm-stat-korwil');
+            const admKetum = document.getElementById('adm-stat-ketum');
+            const admSah = document.getElementById('adm-stat-sah');
+            if (admTotal) admTotal.innerText = total;
+            if (admKorwil) admKorwil.innerText = pendingKorwil;
+            if (admKetum) admKetum.innerText = pendingKetum;
+            if (admSah) admSah.innerText = active;
+            const sideBadge = document.getElementById('sideBadgePending');
+            if (sideBadge) sideBadge.innerText = pending;
+
+            // Grafik Distribusi Korwil di Dashboard Admin
+            const chartBox = document.getElementById('adminKorwilChart');
+            if (chartBox) {
+                const korwils = ["JABODETABEK", "JAWA BARAT", "JAWA TENGAH & DIY", "JAWA TIMUR", "SUMATERA"];
+                chartBox.innerHTML = korwils.map(k => {
+                    const count = membersData.filter(m => m.korwil === k).length;
+                    const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                    return `
+                    <div>
+                        <div class="flex justify-between text-[11px] font-bold mb-1">
+                            <span class="text-gray-700">${k}</span>
+                            <span class="text-brand-black">${count} Riders (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-brand-black via-brand-red to-brand-green rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            const badgeMelintas = document.getElementById('badgeMelintas');
+            if (badgeMelintas) badgeMelintas.innerText = crossingNotices.length;
+
+            renderHomeRecent();
+            renderHomeCrossingPreview();
+            renderMemberList();
+            renderAdminList();
+            renderCrossingList();
+            renderMaydayList();
+            renderGalleryGrid();
+            updateGlobalMaydayBanner();
+            populateKTASelector();
+        }
+
+        function renderHomeRecent() {
+            const container = document.getElementById('homeRecentMembers');
+            if (!container) return;
+            const recent = [...membersData].reverse().slice(0, 3);
+            container.innerHTML = recent.map(m => {
+                const isSah = m.korwilApproved && m.ketumApproved;
+                return `
+                <div onclick="viewMemberKTA(${m.id})" class="bg-white p-3.5 rounded-2xl app-shadow border border-gray-100 flex items-center justify-between cursor-pointer hover:border-brand-red transition">
+                    <div class="flex items-center space-x-3 overflow-hidden">
+                        <img src="${m.photo}" onerror="this.src='https://placehold.co/100x100/111827/FFFFFF?text=${encodeURIComponent(m.nickname)}'" class="w-11 h-11 rounded-xl object-cover border border-gray-200 shrink-0">
+                        <div class="overflow-hidden">
+                            <span class="text-[10px] font-mono font-extrabold text-brand-red">${m.nra}</span>
+                            <h4 class="text-xs font-extrabold text-brand-black truncate">${m.name} (${m.nickname})</h4>
+                            <p class="text-[10px] text-gray-500 truncate">${m.korwil} • ${m.bike}</p>
+                        </div>
+                    </div>
+                    <span class="px-2 py-1 rounded-lg text-[9px] font-extrabold shrink-0 ${isSah ? 'bg-green-50 text-brand-green border border-green-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                        ${isSah ? 'KTA SAH' : 'PROSES'}
+                    </span>
+                </div>`;
+            }).join('');
+        }
+
+        function renderHomeCrossingPreview() {
+            const container = document.getElementById('homeCrossingPreview');
+            if (!container) return;
+            if (crossingNotices.length === 0) {
+                container.innerHTML = `<p class="text-[11px] text-gray-400">Belum ada rombongan yang melapor melintas hari ini.</p>`;
+                return;
+            }
+            container.innerHTML = crossingNotices.slice(0, 2).map(c => `
+                <div onclick="navigateTo('melintas')" class="p-2.5 rounded-2xl bg-slate-50 border border-gray-100 flex items-center justify-between cursor-pointer hover:border-brand-red transition">
+                    <div class="overflow-hidden pr-2">
+                        <p class="text-[11px] font-extrabold text-brand-black truncate">${c.origin} → ${c.target} (${c.count} Motor)</p>
+                        <p class="text-[10px] text-gray-500 truncate">${c.route}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-brand-green text-white text-[9px] font-bold shrink-0">AKTIF</span>
+                </div>
+            `).join('');
+        }
+
+        // 5. DIREKTORI ANGGOTA & PENDAFTARAN
+        function renderMemberList() {
+            const container = document.getElementById('memberDirectoryList');
+            if (!container) return;
+
+            const q = (document.getElementById('searchMemberInput')?.value || "").toLowerCase();
+            const korwilFilter = document.getElementById('filterKorwilSelect')?.value || "";
+            const statusFilter = document.getElementById('filterStatusSelect')?.value || "";
+
+            const filtered = membersData.filter(m => {
+                const matchText = m.name.toLowerCase().includes(q) ||
+                                  m.nickname.toLowerCase().includes(q) ||
+                                  m.nra.toLowerCase().includes(q) ||
+                                  m.plate.toLowerCase().includes(q);
+                const matchKorwil = !korwilFilter || m.korwil === korwilFilter;
+                const isSah = m.korwilApproved && m.ketumApproved;
+                const matchStatus = !statusFilter || (statusFilter === "VERIFIED" ? isSah : !isSah);
+                return matchText && matchKorwil && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-3xl text-center text-xs text-gray-400 border border-gray-100">Tidak ada anggota yang sesuai dengan filter pencarian.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(m => {
+                const isSah = m.korwilApproved && m.ketumApproved;
+                return `
+                <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 flex items-center justify-between gap-3">
+                    <div class="flex items-center space-x-3 overflow-hidden">
+                        <img src="${m.photo}" onerror="this.src='https://placehold.co/100x100/111827/FFFFFF?text=${encodeURIComponent(m.nickname)}'" class="w-12 h-12 rounded-2xl object-cover border border-gray-200 shrink-0">
+                        <div class="overflow-hidden">
+                            <div class="flex items-center space-x-1.5">
+                                <span class="text-[10px] font-mono font-extrabold text-brand-red">${m.nra}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[8px] font-extrabold ${isSah ? 'bg-green-50 text-brand-green' : 'bg-amber-50 text-amber-700'}">
+                                    ${isSah ? '✔ KTA SAH' : '⏳ PROSES'}
+                                </span>
+                            </div>
+                            <h4 class="text-xs font-extrabold text-brand-black truncate mt-0.5">${m.name} ("${m.nickname}")</h4>
+                            <p class="text-[10px] text-gray-500 truncate">${m.korwil} • ${m.bike} (${m.plate})</p>
+                        </div>
+                    </div>
+                    <button onclick="viewMemberKTA(${m.id})" class="px-3 py-2 rounded-xl bg-brand-black text-white text-[10px] font-bold shrink-0 hover:bg-gray-800 transition">
+                        Lihat KTA
+                    </button>
+                </div>`;
+            }).join('');
+        }
+
+        function submitRegistration(e) {
+            e.preventDefault();
+            if (appSettings.regStatus === "CLOSED") {
+                showSnackbar("Maaf, pendaftaran anggota baru sedang ditutup sementara oleh Pengurus Pusat.", "error");
+                return;
+            }
+            const nextNum = String(membersData.length + 1).padStart(3, '0');
+            const newNra = `SRI-1368-${nextNum}`;
+            const nick = document.getElementById('inputNickname').value.trim();
+            const photoUrl = document.getElementById('inputPhotoUrl').value.trim();
+
+            const newMember = {
+                id: Date.now(),
+                nra: newNra,
+                name: document.getElementById('inputName').value.trim(),
+                nickname: nick,
+                korwil: document.getElementById('inputKorwil').value,
+                blood: document.getElementById('inputBlood').value,
+                bike: document.getElementById('inputBike').value.trim(),
+                plate: document.getElementById('inputPlate').value.trim().toUpperCase(),
+                phone: document.getElementById('inputPhone').value.trim(),
+                emergency: document.getElementById('inputEmergency').value.trim(),
+                photo: photoUrl || `https://placehold.co/300x360/111827/FFFFFF?text=${encodeURIComponent(nick)}`,
+                korwilApproved: false,
+                korwilApprover: "",
+                ketumApproved: false,
+                ketumApprover: "",
+                token: `PEN-${newNra}-WAIT`,
+                lat: -7.45 + (Math.random() * 0.4),
+                lng: 109.38 + (Math.random() * 0.4)
+            };
+
+            membersData.push(newMember);
+            saveAllToLocal();
+            document.getElementById('memberRegisterForm').reset();
+            refreshAllData();
+            viewMemberKTA(newMember.id);
+            showSnackbar(`Pendaftaran berhasil! NRA Anda: ${newNra}. Menunggu verifikasi Korwil & Ketum.`, "success");
+        }
+
+        // 6. KTA GENERATOR, CAMERA SCANNER & QR CODE
+        let html5QrScannerInstance = null;
+        let isCameraScanning = false;
+
+        function toggleCameraScanner() {
+            const panel = document.getElementById('ktaCameraScannerPanel');
+            if (!panel) return;
+            if (panel.classList.contains('hidden')) {
+                startCameraScanner();
+            } else {
+                stopCameraScanner();
+            }
+        }
+
+        function startCameraScanner() {
+            const panel = document.getElementById('ktaCameraScannerPanel');
+            const statusText = document.getElementById('camScanStatusText');
+            const resultCard = document.getElementById('camScanResultCard');
+            const btn = document.getElementById('btnToggleCamScan');
+
+            if (!panel) return;
+            panel.classList.remove('hidden');
+            if (resultCard) resultCard.classList.add('hidden');
+            if (btn) btn.innerHTML = `<i data-lucide="camera-off" class="w-4 h-4"></i><span>Stop Scan</span>`;
+            if (window.lucide) lucide.createIcons();
+
+            if (typeof Html5Qrcode === 'undefined') {
+                if (statusText) statusText.innerText = "Library kamera belum siap. Pastikan koneksi internet aktif saat memuat aplikasi.";
+                return;
+            }
+
+            if (isCameraScanning) return;
+
+            try {
+                html5QrScannerInstance = new Html5Qrcode("ktaQrReader");
+                isCameraScanning = true;
+                if (statusText) statusText.innerText = "Membuka kamera belakang... Silakan arahkan ke QR Code KTA.";
+
+                html5QrScannerInstance.start(
+                    { facingMode: "environment" },
+                    { fps: 10, qrbox: { width: 210, height: 210 } },
+                    (decodedText) => {
+                        handleScannedQRResult(decodedText);
+                    },
+                    () => {}
+                ).catch(() => {
+                    isCameraScanning = false;
+                    if (statusText) {
+                        statusText.innerHTML = `<span class="text-red-400 font-bold">Gagal mengakses kamera:</span> Pastikan izin kamera browser diizinkan atau gunakan HTTPS/localhost.`;
+                    }
+                    showSnackbar("Izin kamera ditolak atau tidak tersedia pada browser ini.", "error");
+                });
+            } catch (e) {
+                isCameraScanning = false;
+                if (statusText) statusText.innerText = "Kamera tidak didukung pada mode tampilan ini.";
+            }
+        }
+
+        function stopCameraScanner() {
+            const panel = document.getElementById('ktaCameraScannerPanel');
+            const btn = document.getElementById('btnToggleCamScan');
+            if (panel) panel.classList.add('hidden');
+            if (btn) btn.innerHTML = `<i data-lucide="scan-line" class="w-4 h-4"></i><span>Scan Kamera</span>`;
+            if (window.lucide) lucide.createIcons();
+
+            if (html5QrScannerInstance && isCameraScanning) {
+                html5QrScannerInstance.stop().then(() => {
+                    html5QrScannerInstance.clear();
+                    isCameraScanning = false;
+                }).catch(() => {
+                    isCameraScanning = false;
+                });
+            }
+        }
+
+        function handleScannedQRResult(decodedText) {
+            const raw = (decodedText || "").trim().toUpperCase();
+            const resultCard = document.getElementById('camScanResultCard');
+            const found = membersData.find(m => raw.includes(m.nra) || raw.includes(m.token) || raw === m.plate.toUpperCase());
+
+            if (resultCard) {
+                resultCard.classList.remove('hidden');
+                if (found) {
+                    const isSah = found.korwilApproved && found.ketumApproved;
+                    const sel = document.getElementById('ktaMemberSelector');
+                    if (sel) sel.value = found.id;
+                    renderKTACard(found.id);
+
+                    resultCard.innerHTML = `
+                    <div class="p-3.5 rounded-2xl ${isSah ? 'bg-brand-green/20 border border-brand-green' : 'bg-amber-500/20 border border-amber-400'} text-white space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded text-[9px] font-extrabold ${isSah ? 'bg-brand-green' : 'bg-amber-500 text-black'}">
+                                ${isSah ? '✔ TERVERIFIKASI SAH' : '⏳ BELUM SAH PENUH'}
+                            </span>
+                            <span class="font-mono text-[11px] font-bold">${found.nra}</span>
+                        </div>
+                        <p class="text-xs font-extrabold">${found.name} ("${found.nickname}")</p>
+                        <p class="text-[11px] text-gray-200">${found.korwil} • ${found.bike} (${found.plate})</p>
+                    </div>`;
+                    showSnackbar(`QR Terbaca: ${found.name} (${found.nra})`, "success");
+                    stopCameraScanner();
+                } else {
+                    resultCard.innerHTML = `
+                    <div class="p-3 rounded-2xl bg-brand-red/20 border border-brand-red text-white">
+                        <p class="text-xs font-extrabold text-red-300">✖ Kode Tidak Dikenali di Database SRI1368</p>
+                        <p class="text-[10px] font-mono text-gray-300 mt-0.5 break-all">Data terbaca: ${decodedText}</p>
+                    </div>`;
+                }
+            }
+        }
+
+        function populateKTASelector() {
+            const sel = document.getElementById('ktaMemberSelector');
+            if (!sel) return;
+            const currentVal = sel.value;
+            sel.innerHTML = membersData.map(m => `<option value="${m.id}">${m.nra} — ${m.name} (${m.korwil})</option>`).join('');
+            if (currentVal && membersData.some(m => String(m.id) === String(currentVal))) {
+                sel.value = currentVal;
+            }
+        }
+
+        function viewMemberKTA(memberId) {
+            navigateTo('kta-saya');
+            const sel = document.getElementById('ktaMemberSelector');
+            if (sel) sel.value = memberId;
+            renderKTACard(memberId);
+        }
+
+        function renderKTACard(memberId) {
+            const m = membersData.find(item => String(item.id) === String(memberId)) || membersData[0];
+            if (!m) return;
+
+            const isSah = m.korwilApproved && m.ketumApproved;
+            document.getElementById('cardNra').innerText = m.nra;
+            document.getElementById('cardName').innerText = m.name;
+            document.getElementById('cardNickname').innerText = `"${m.nickname}"`;
+            document.getElementById('cardKorwil').innerText = m.korwil;
+            document.getElementById('cardBlood').innerText = `GOL: ${m.blood}`;
+            document.getElementById('cardBike').innerText = m.bike;
+            document.getElementById('cardPlate').innerText = m.plate;
+            document.getElementById('cardEmergency').innerText = m.emergency;
+            document.getElementById('cardHashText').innerText = m.token;
+
+            const photoEl = document.getElementById('cardPhoto');
+            photoEl.src = m.photo;
+            photoEl.onerror = function() {
+                this.src = `https://placehold.co/300x360/111827/FFFFFF?text=${encodeURIComponent(m.nickname)}`;
+            };
+
+            const badge = document.getElementById('cardBadgeStatus');
+            const alertBox = document.getElementById('ktaStatusAlert');
+            if (isSah) {
+                badge.innerText = "SAH / AKTIF";
+                badge.className = "px-2 py-0.5 rounded-full text-[8px] font-extrabold bg-brand-green text-white uppercase";
+                alertBox.classList.add('hidden');
+            } else {
+                badge.innerText = "BELUM SAH";
+                badge.className = "px-2 py-0.5 rounded-full text-[8px] font-extrabold bg-brand-red text-white uppercase";
+                alertBox.classList.remove('hidden');
+            }
+
+            document.getElementById('cardSigKorwil').innerHTML = m.korwilApproved
+                ? `<span class="text-brand-green">✔ DISAHKAN</span><span class="block text-[8px] text-gray-300 font-normal">${m.korwilApprover}</span>`
+                : `<span class="text-amber-400">⏳ Menunggu Persetujuan Korwil</span>`;
+
+            document.getElementById('cardSigKetum').innerHTML = m.ketumApproved
+                ? `<span class="text-brand-green">✔ DISAHKAN</span><span class="block text-[8px] text-gray-300 font-normal">${m.ketumApprover}</span>`
+                : `<span class="text-amber-400">⏳ Menunggu Pengesahan Ketum</span>`;
+
+            const qrBox = document.getElementById('cardQrContainer');
+            qrBox.innerHTML = "";
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(qrBox, {
+                        text: `SRI1368|${m.nra}|${m.name}|${m.token}`,
+                        width: 72,
+                        height: 72,
+                        colorDark: "#111827",
+                        colorLight: "#ffffff"
+                    });
+                } else {
+                    qrBox.innerHTML = `<div class="w-[72px] h-[72px] bg-gray-100 text-brand-black text-[8px] font-mono flex items-center justify-center text-center p-1 font-bold">${m.nra}</div>`;
+                }
+            } catch (e) {
+                qrBox.innerHTML = `<div class="w-[72px] h-[72px] bg-gray-100 text-brand-black text-[8px] font-mono flex items-center justify-center text-center p-1 font-bold">${m.nra}</div>`;
+            }
+        }
+
+        // 7. VERIFIKASI QR
+        function executeQRCheck() {
+            const raw = (document.getElementById('qrSearchInput')?.value || "").trim().toUpperCase();
+            const resBox = document.getElementById('qrVerificationResult');
+            if (!resBox) return;
+
+            if (!raw) {
+                showSnackbar("Masukkan NRA atau Token terlebih dahulu!", "error");
+                return;
+            }
+
+            const found = membersData.find(m => raw.includes(m.nra) || raw.includes(m.token));
+            resBox.classList.remove('hidden');
+
+            if (!found) {
+                resBox.innerHTML = `
+                <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-brand-red">
+                    <h4 class="text-xs font-extrabold uppercase">✖ KTA Tidak Terdaftar</h4>
+                    <p class="text-[11px] mt-1">Nomor <strong>${raw}</strong> tidak ditemukan dalam database resmi SRI1368.</p>
+                </div>`;
+                return;
+            }
+
+            const isSah = found.korwilApproved && found.ketumApproved;
+            resBox.innerHTML = `
+            <div class="p-4 rounded-2xl ${isSah ? 'bg-green-50 border border-green-300' : 'bg-amber-50 border border-amber-300'} space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold text-white ${isSah ? 'bg-brand-green' : 'bg-amber-600'}">
+                        ${isSah ? '✔ KTA RESMI & TERVERIFIKASI' : '⏳ KTA DALAM PROSES VERIFIKASI'}
+                    </span>
+                    <span class="font-mono text-xs font-bold text-gray-700">${found.nra}</span>
+                </div>
+                <h4 class="text-sm font-extrabold text-brand-black">${found.name} ("${found.nickname}")</h4>
+                <p class="text-xs text-gray-700">Wilayah: <strong>${found.korwil}</strong> • Unit: <strong>${found.bike} (${found.plate})</strong></p>
+                <div class="pt-2 border-t border-black/10 text-[10px] text-gray-600 space-y-0.5">
+                    <p>• Korwil: <strong>${found.korwilApproved ? found.korwilApprover : 'Belum Verifikasi'}</strong></p>
+                    <p>• Ketua Umum: <strong>${found.ketumApproved ? found.ketumApprover : 'Belum Pengesahan'}</strong></p>
+                </div>
+            </div>`;
+        }
+
+        // 8. ADMIN APPROVAL (KORWIL & KETUM)
+        function filterAdminQueue(type) {
+            currentAdminFilter = type;
+            ['ALL', 'KORWIL', 'KETUM'].forEach(t => {
+                const btn = document.getElementById(`adminTab${t.charAt(0) + t.slice(1).toLowerCase()}`);
+                if (btn) {
+                    btn.className = (t === type)
+                        ? "flex-1 py-2 rounded-xl text-xs font-bold bg-brand-black text-white transition"
+                        : "flex-1 py-2 rounded-xl text-xs font-bold text-gray-500 transition";
+                }
+            });
+            renderAdminList();
+        }
+
+        function renderAdminList() {
+            const container = document.getElementById('adminApprovalList');
+            if (container) {
+                const filtered = membersData.filter(m => {
+                    if (currentAdminFilter === 'KORWIL') return !m.korwilApproved;
+                    if (currentAdminFilter === 'KETUM') return m.korwilApproved && !m.ketumApproved;
+                    return true;
+                });
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `<div class="bg-white p-8 rounded-3xl text-center text-xs text-gray-400 border border-gray-100">Tidak ada antrean verifikasi pada kategori ini.</div>`;
+                } else {
+                    container.innerHTML = filtered.map(m => {
+                        const isSah = m.korwilApproved && m.ketumApproved;
+                        return `
+                        <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-[10px] font-mono font-extrabold text-brand-red">${m.nra}</span>
+                                    <h4 class="text-sm font-extrabold text-brand-black">${m.name} ("${m.nickname}")</h4>
+                                    <p class="text-[11px] text-gray-500">${m.korwil} • ${m.bike} (${m.plate})</p>
+                                </div>
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="px-2.5 py-1 rounded-xl text-[9px] font-extrabold ${isSah ? 'bg-green-50 text-brand-green' : 'bg-red-50 text-brand-red'}">
+                                        ${isSah ? 'SAH PENUH' : 'BUTUH OTORISASI'}
+                                    </span>
+                                    <button onclick="deleteMemberByAdmin(${m.id})" title="Hapus Anggota" class="p-1.5 rounded-xl bg-gray-100 hover:bg-red-100 text-gray-500 hover:text-brand-red transition">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100">
+                                <button onclick="approveKorwil(${m.id})" ${m.korwilApproved ? 'disabled' : ''} class="py-2 px-3 rounded-xl text-[11px] font-bold transition ${m.korwilApproved ? 'bg-green-50 text-brand-green border border-green-200' : 'bg-brand-black text-white hover:bg-gray-800'}">
+                                    ${m.korwilApproved ? '✔ Korwil Sah' : '1. ACC Korwil'}
+                                </button>
+                                <button onclick="approveKetum(${m.id})" ${(!m.korwilApproved || m.ketumApproved) ? 'disabled' : ''} class="py-2 px-3 rounded-xl text-[11px] font-bold transition ${m.ketumApproved ? 'bg-green-50 text-brand-green border border-green-200' : (!m.korwilApproved ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-brand-green text-white hover:bg-green-700')}">
+                                    ${m.ketumApproved ? '✔ Ketum Sah' : '2. Sahkan Ketum'}
+                                </button>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+            }
+
+            // Render Kontrol Mayday di Dashboard Admin
+            const admMayday = document.getElementById('adminMaydayControlList');
+            if (admMayday) {
+                const activeMaydays = maydayAlerts.filter(a => !a.resolved);
+                admMayday.innerHTML = activeMaydays.length === 0
+                    ? `<p class="text-xs text-gray-400">Tidak ada sinyal darurat Mayday yang aktif.</p>`
+                    : activeMaydays.map(a => `
+                        <div class="p-3 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-brand-red">${a.sender} (${a.type})</p>
+                                <p class="text-[11px] text-gray-700">${a.locationDesc}</p>
+                            </div>
+                            <button onclick="resolveMayday(${a.id})" class="px-3 py-1.5 rounded-xl bg-brand-green text-white text-[10px] font-extrabold shrink-0">
+                                Tandai Aman
+                            </button>
+                        </div>
+                    `).join('');
+            }
+
+            // Render Kontrol Izin Melintas di Dashboard Admin
+            const admCross = document.getElementById('adminCrossingControlList');
+            if (admCross) {
+                admCross.innerHTML = crossingNotices.length === 0
+                    ? `<p class="text-xs text-gray-400">Belum ada laporan izin melintas.</p>`
+                    : crossingNotices.map(c => `
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-gray-200 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-brand-black">${c.origin} → ${c.target} (${c.count} Unit)</p>
+                                <p class="text-[11px] text-gray-600">PIC: ${c.leader}</p>
+                            </div>
+                            <button onclick="deleteCrossingByAdmin(${c.id})" class="px-2.5 py-1.5 rounded-xl bg-red-100 text-brand-red text-[10px] font-extrabold shrink-0">
+                                Selesai
+                            </button>
+                        </div>
+                    `).join('');
+            }
+
+            // Render Moderasi Galeri di Dashboard Admin
+            const admGal = document.getElementById('adminGalleryControlList');
+            if (admGal) {
+                admGal.innerHTML = galleryItems.length === 0
+                    ? `<p class="text-xs text-gray-400">Belum ada media di galeri.</p>`
+                    : galleryItems.map(g => `
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-gray-200 flex items-center justify-between gap-2">
+                            <div class="overflow-hidden">
+                                <span class="text-[9px] font-extrabold uppercase ${g.type === 'VIDEO' ? 'text-brand-red' : 'text-brand-green'}">${g.type} • ${g.korwil}</span>
+                                <p class="text-xs font-extrabold text-brand-black truncate">${g.title}</p>
+                            </div>
+                            <button onclick="deleteGalleryByAdmin(${g.id})" class="px-2.5 py-1.5 rounded-xl bg-red-100 text-brand-red text-[10px] font-extrabold shrink-0">
+                                Hapus
+                            </button>
+                        </div>
+                    `).join('');
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function deleteGalleryByAdmin(id) {
+            galleryItems = galleryItems.filter(g => g.id !== id);
+            saveAllToLocal();
+            refreshAllData();
+            showSnackbar("Dokumentasi galeri berhasil dihapus.", "info");
+        }
+
+        function deleteMemberByAdmin(id) {
+            membersData = membersData.filter(m => m.id !== id);
+            saveAllToLocal();
+            refreshAllData();
+            showSnackbar("Data anggota berhasil dihapus dari sistem.", "info");
+        }
+
+        function deleteCrossingByAdmin(id) {
+            crossingNotices = crossingNotices.filter(c => c.id !== id);
+            saveAllToLocal();
+            refreshAllData();
+            showSnackbar("Laporan izin melintas ditandai selesai.", "success");
+        }
+
+        function approveKorwil(id) {
+            const m = membersData.find(item => item.id === id);
+            if (!m) return;
+            m.korwilApproved = true;
+            m.korwilApprover = `Korwil ${m.korwil}`;
+            saveAllToLocal();
+            refreshAllData();
+            showSnackbar(`Verifikasi Korwil untuk ${m.name} berhasil disetujui!`, "success");
+        }
+
+        function approveKetum(id) {
+            const m = membersData.find(item => item.id === id);
+            if (!m || !m.korwilApproved) return;
+            m.ketumApproved = true;
+            m.ketumApprover = "KH. Ridwan Kamiluddin (Ketum)";
+            m.token = `VER-${m.nra}-SAH`;
+            saveAllToLocal();
+            refreshAllData();
+            showSnackbar(`KTA ${m.nra} telah DISAHKAN oleh Ketua Umum!`, "success");
+        }
+
+        // 9. MAPS & MAYDAY SOS
+        function initOrRefreshMap() {
+            const mapEl = document.getElementById('sriMap');
+            if (!mapEl || typeof L === 'undefined') return;
+
+            if (!sriMapInstance) {
+                sriMapInstance = L.map('sriMap').setView([-7.4567, 109.3891], 7);
+                
+                const streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: '&copy; Esri &mdash; Sumber Peta Jalan',
+                    maxZoom: 19
+                });
+
+                const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: '&copy; Esri &mdash; Citra Satelit',
+                    maxZoom: 19
+                });
+
+                streetLayer.addTo(sriMapInstance);
+                L.control.layers({
+                    "Peta Jalan": streetLayer,
+                    "Satelit": satelliteLayer
+                }, null, { position: 'topright' }).addTo(sriMapInstance);
+
+                mapMarkersLayer = L.layerGroup().addTo(sriMapInstance);
+            }
+
+            sriMapInstance.invalidateSize();
+            mapMarkersLayer.clearLayers();
+
+            membersData.forEach(m => {
+                if (m.lat && m.lng) {
+                    const icon = L.divIcon({
+                        className: 'custom-pin',
+                        html: `<div style="background:#16A34A;color:white;border:2px solid white;border-radius:999px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,0.4);">🏍️</div>`
+                    });
+                    L.marker([m.lat, m.lng], { icon }).addTo(mapMarkersLayer)
+                        .bindPopup(`<strong>${m.nickname}</strong> (${m.nra})<br>${m.korwil} • ${m.bike}`);
+                }
+            });
+
+            crossingNotices.forEach(c => {
+                if (c.lat && c.lng) {
+                    const icon = L.divIcon({
+                        className: 'custom-pin',
+                        html: `<div style="background:#111827;color:white;border:2px solid #16A34A;border-radius:999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,0.4);">🚩</div>`
+                    });
+                    L.marker([c.lat, c.lng], { icon }).addTo(mapMarkersLayer)
+                        .bindPopup(`<strong>Rombongan Melintas</strong><br>${c.leader} (${c.count} Motor)<br>${c.route}`);
+                }
+            });
+
+            maydayAlerts.filter(a => !a.resolved).forEach(a => {
+                const icon = L.divIcon({
+                    className: 'custom-pin',
+                    html: `<div style="background:#DC2626;color:white;border:2px solid white;border-radius:999px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;box-shadow:0 0 12px #DC2626;">🆘</div>`
+                });
+                L.marker([a.lat, a.lng], { icon }).addTo(mapMarkersLayer)
+                    .bindPopup(`<strong style="color:#DC2626;">MAYDAY: ${a.type}</strong><br>${a.sender}<br>${a.locationDesc}`).openPopup();
+                sriMapInstance.setView([a.lat, a.lng], 12);
+            });
+        }
+
+        function locateMyGPS() {
+            if (!navigator.geolocation) {
+                showSnackbar("Perangkat tidak mendukung GPS otomatis.", "error");
+                return;
+            }
+            showSnackbar("Mencari titik koordinat GPS Anda...", "info");
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    const { latitude, longitude } = pos.coords;
+                    if (sriMapInstance) {
+                        sriMapInstance.setView([latitude, longitude], 14);
+                        L.marker([latitude, longitude]).addTo(mapMarkersLayer).bindPopup("<strong>Posisi Anda Saat Ini</strong>").openPopup();
+                    }
+                    showSnackbar("Lokasi GPS Anda berhasil ditemukan!", "success");
+                },
+                () => showSnackbar("Izin GPS ditolak atau sinyal lemah.", "error")
+            );
+        }
+
+        function openMaydayModal() {
+            const sel = document.getElementById('maydaySender');
+            if (sel) {
+                sel.innerHTML = membersData.map(m => `<option value="${m.nickname} (${m.nra})|${m.korwil}">${m.nickname} (${m.nra}) - ${m.korwil}</option>`).join('');
+            }
+            document.getElementById('maydayModal').classList.remove('hidden');
+        }
+
+        function closeMaydayModal() {
+            document.getElementById('maydayModal').classList.add('hidden');
+        }
+
+        function broadcastMayday(e) {
+            e.preventDefault();
+            const senderRaw = document.getElementById('maydaySender').value.split('|');
+            const newAlert = {
+                id: Date.now(),
+                sender: senderRaw[0],
+                korwil: senderRaw[1] || "NASIONAL",
+                type: document.getElementById('maydayType').value,
+                locationDesc: document.getElementById('maydayLocationDesc').value.trim(),
+                lat: -7.4567 + (Math.random() * 0.03),
+                lng: 109.3891 + (Math.random() * 0.03),
+                time: "Baru saja",
+                responders: [],
+                resolved: false
+            };
+
+            maydayAlerts.unshift(newAlert);
+            saveAllToLocal();
+            closeMaydayModal();
+            if (appSettings.maydaySound) playEmergencyBeep();
+            refreshAllData();
+            navigateTo('maps');
+            showSnackbar(`SINYAL MAYDAY DISIARKAN! Anggota sekitar menerima notifikasi darurat.`, "error");
+        }
+
+        function respondToMayday(id) {
+            const alertObj = maydayAlerts.find(a => a.id === id);
+            if (!alertObj) return;
+            if (!alertObj.responders.includes("Anda (Siaga)")) {
+                alertObj.responders.push("Anda (Siaga)");
+            }
+            saveAllToLocal();
+            renderMaydayList();
+            showSnackbar("Konfirmasi bantuan dikirim! Pelapor mengetahui Anda menuju lokasi.", "success");
+        }
+
+        function resolveMayday(id) {
+            const alertObj = maydayAlerts.find(a => a.id === id);
+            if (!alertObj) return;
+            alertObj.resolved = true;
+            saveAllToLocal();
+            refreshAllData();
+            if (sriMapInstance) initOrRefreshMap();
+            showSnackbar("Status darurat MAYDAY ditandai SELESAI / AMAN.", "success");
+        }
+
+        function updateGlobalMaydayBanner() {
+            const active = maydayAlerts.find(a => !a.resolved);
+            const banner = document.getElementById('globalMaydayBanner');
+            const textEl = document.getElementById('globalMaydayText');
+            const navDot = document.getElementById('navMapsAlertDot');
+
+            if (active && banner && textEl) {
+                textEl.innerText = `${active.sender}: ${active.type} di ${active.locationDesc}`;
+                banner.classList.remove('hidden');
+                if (navDot) navDot.classList.remove('hidden');
+            } else if (banner) {
+                banner.classList.add('hidden');
+                if (navDot) navDot.classList.add('hidden');
+            }
+        }
+
+        function renderMaydayList() {
+            const list = document.getElementById('activeMaydayList');
+            if (!list) return;
+            const activeAlerts = maydayAlerts.filter(a => !a.resolved);
+            if (activeAlerts.length === 0) {
+                list.innerHTML = `<div class="bg-white p-5 rounded-3xl text-center text-xs text-gray-400 border border-gray-100">Alhamdulillah, tidak ada sinyal darurat aktif saat ini.</div>`;
+                return;
+            }
+            list.innerHTML = activeAlerts.map(a => `
+                <div class="bg-white p-4 rounded-3xl app-shadow border-2 border-brand-red space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2 py-0.5 rounded bg-brand-red text-white text-[9px] font-extrabold uppercase">${a.type}</span>
+                        <span class="text-[10px] font-bold text-gray-400">${a.time}</span>
+                    </div>
+                    <h4 class="text-sm font-extrabold text-brand-black">${a.sender} • ${a.korwil}</h4>
+                    <p class="text-xs text-gray-700">📍 ${a.locationDesc}</p>
+                    <p class="text-[10px] font-bold text-brand-green">Tim Meluncur: ${a.responders.length ? a.responders.join(', ') : 'Menunggu respons anggota sekitar'}</p>
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100">
+                        <button onclick="respondToMayday(${a.id})" class="py-2 rounded-xl bg-brand-green text-white text-xs font-extrabold hover:bg-green-700 transition">
+                            🏍️ Saya Meluncur Bantu
+                        </button>
+                        <button onclick="resolveMayday(${a.id})" class="py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition">
+                            ✔ Tandai Aman
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 10. IZIN MELINTAS KORWIL
+        function toggleCrossingForm() {
+            document.getElementById('crossingForm').classList.toggle('hidden');
+        }
+
+        function submitCrossingNotice(e) {
+            e.preventDefault();
+            const newNotice = {
+                id: Date.now(),
+                origin: document.getElementById('crossOrigin').value,
+                target: document.getElementById('crossTarget').value,
+                leader: document.getElementById('crossLeader').value.trim(),
+                count: document.getElementById('crossCount').value,
+                route: document.getElementById('crossRoute').value.trim(),
+                lat: -7.43 + (Math.random() * 0.2),
+                lng: 109.25 + (Math.random() * 0.2),
+                welcomedBy: [],
+                status: "MELINTAS AKTIF"
+            };
+            crossingNotices.unshift(newNotice);
+            saveAllToLocal();
+            document.getElementById('crossingForm').reset();
+            toggleCrossingForm();
+            refreshAllData();
+            showSnackbar(`Pemberitahuan izin melintas ke Korwil ${newNotice.target} berhasil disiarkan!`, "success");
+        }
+
+        function welcomeCrossing(id) {
+            const item = crossingNotices.find(c => c.id === id);
+            if (!item) return;
+            if (!item.welcomedBy.includes("Anda (Siap Sambut)")) {
+                item.welcomedBy.push("Anda (Siap Sambut)");
+            }
+            saveAllToLocal();
+            renderCrossingList();
+            showSnackbar("Konfirmasi penyambutan rombongan telah dikirim!", "success");
+        }
+
+        function renderCrossingList() {
+            const container = document.getElementById('crossingListContainer');
+            if (!container) return;
+            container.innerHTML = crossingNotices.map(c => `
+                <div class="bg-white p-4 rounded-3xl app-shadow border border-gray-100 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-1.5 text-xs font-extrabold">
+                            <span class="px-2 py-0.5 rounded bg-brand-black text-white text-[10px]">${c.origin}</span>
+                            <span class="text-brand-red">→</span>
+                            <span class="px-2 py-0.5 rounded bg-brand-green text-white text-[10px]">${c.target}</span>
+                        </div>
+                        <span class="text-[10px] font-bold text-brand-red">${c.count} Unit Motor</span>
+                    </div>
+                    <h4 class="text-sm font-extrabold text-brand-black">PIC: ${c.leader}</h4>
+                    <p class="text-xs text-gray-600">🛣️ ${c.route}</p>
+                    <p class="text-[10px] font-bold text-brand-green">Penyambut Wilayah: ${c.welcomedBy.length ? c.welcomedBy.join(', ') : 'Belum ada konfirmasi'}</p>
+                    <div class="flex gap-2 pt-2 border-t border-gray-100">
+                        <button onclick="welcomeCrossing(${c.id})" class="flex-1 py-2 rounded-xl bg-brand-green text-white text-xs font-bold hover:bg-green-700 transition">
+                            🤝 Siap Sambut & Kawal
+                        </button>
+                        <button onclick="navigateTo('maps')" class="px-3 py-2 rounded-xl bg-slate-100 text-brand-black text-xs font-bold">
+                            Peta
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 11. INFO KLUB
+        function switchClubSubTab(sub) {
+            ['agenda', 'kas', 'bengkel'].forEach(t => {
+                const view = document.getElementById(`club-sub-${t}`);
+                const btn = document.getElementById(`clubTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                if (view) view.classList.toggle('hidden', t !== sub);
+                if (btn) {
+                    btn.className = (t === sub)
+                        ? "flex-1 py-2 rounded-xl text-xs font-bold bg-brand-black text-white transition"
+                        : "flex-1 py-2 rounded-xl text-xs font-bold text-gray-500 transition";
+                }
+            });
+        }
+
+        function rsvpEvent(btn) {
+            btn.innerText = "✔ Terdaftar";
+            btn.classList.remove('bg-brand-black');
+            btn.classList.add('bg-brand-green');
+            showSnackbar("Konfirmasi kehadiran Anda telah dicatat oleh panitia touring!", "success");
+        }
+
+        // 12. GALERI FOTO & VIDEO KEGIATAN
+        function toggleGalleryForm() {
+            document.getElementById('galleryUploadForm').classList.toggle('hidden');
+        }
+
+        function filterGallery(type) {
+            currentGalleryFilter = type;
+            ['ALL', 'FOTO', 'VIDEO'].forEach(t => {
+                const btn = document.getElementById(`galTab${t.charAt(0) + t.slice(1).toLowerCase()}`);
+                if (btn) {
+                    btn.className = (t === type)
+                        ? "flex-1 py-2 rounded-xl text-xs font-bold bg-brand-black text-white transition"
+                        : "flex-1 py-2 rounded-xl text-xs font-bold text-gray-500 transition";
+                }
+            });
+            renderGalleryGrid();
+        }
+
+        function getYouTubeId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        function submitGalleryItem(e) {
+            e.preventDefault();
+            const type = document.getElementById('galMediaType').value;
+            const url = document.getElementById('galUrl').value.trim();
+            const ytId = getYouTubeId(url);
+            const thumb = type === 'FOTO'
+                ? url
+                : (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&fit=crop");
+
+            const newItem = {
+                id: Date.now(),
+                type: type,
+                korwil: document.getElementById('galKorwil').value,
+                title: document.getElementById('galTitle').value.trim(),
+                desc: document.getElementById('galDesc').value.trim(),
+                url: url,
+                thumb: thumb,
+                date: "Hari ini",
+                likes: 1
+            };
+
+            galleryItems.unshift(newItem);
+            saveAllToLocal();
+            document.getElementById('galleryUploadForm').reset();
+            toggleGalleryForm();
+            renderGalleryGrid();
+            showSnackbar(`Dokumentasi ${type.toLowerCase()} berhasil ditambahkan ke Galeri!`, "success");
+        }
+
+        function likeGalleryItem(id, event) {
+            event.stopPropagation();
+            const item = galleryItems.find(g => g.id === id);
+            if (item) {
+                item.likes += 1;
+                saveAllToLocal();
+                renderGalleryGrid();
+            }
+        }
+
+        function renderGalleryGrid() {
+            const container = document.getElementById('galleryGridContainer');
+            if (!container) return;
+
+            const filtered = currentGalleryFilter === 'ALL'
+                ? galleryItems
+                : galleryItems.filter(g => g.type === currentGalleryFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-3xl text-center text-xs text-gray-400 border border-gray-100">Belum ada dokumentasi pada kategori ini.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const isVideo = item.type === 'VIDEO';
+                const fallbackImg = "https://placehold.co/600x400/111827/FFFFFF?text=SRI1368+Gallery";
+                return `
+                <div onclick="openGalleryLightbox(${item.id})" class="bg-white rounded-3xl overflow-hidden app-shadow border border-gray-100 cursor-pointer group flex flex-col justify-between">
+                    <div class="relative aspect-video bg-gray-900 overflow-hidden">
+                        <img src="${item.thumb || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg text-[9px] font-extrabold uppercase text-white ${isVideo ? 'bg-brand-red' : 'bg-brand-black/80'}">
+                            ${isVideo ? '🎬 VIDEO' : '📷 FOTO'}
+                        </span>
+                        <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/70 text-white text-[9px] font-semibold">
+                            ${item.date}
+                        </span>
+                        ${isVideo ? `
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/25">
+                            <div class="w-11 h-11 rounded-full bg-brand-red/95 text-white flex items-center justify-center shadow-lg">
+                                <i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+                            </div>
+                        </div>` : ''}
+                    </div>
+                    <div class="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold text-brand-green uppercase">${item.korwil}</span>
+                            <h4 class="text-xs font-extrabold text-brand-black mt-0.5 line-clamp-1">${item.title}</h4>
+                            <p class="text-[11px] text-gray-500 mt-1 line-clamp-2">${item.desc}</p>
+                        </div>
+                        <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-brand-red">Lihat Detail →</span>
+                            <button onclick="likeGalleryItem(${item.id}, event)" class="px-2 py-1 rounded-lg bg-red-50 text-brand-red font-bold flex items-center space-x-1 hover:bg-red-100 transition">
+                                <i data-lucide="heart" class="w-3 h-3 fill-current"></i>
+                                <span>${item.likes}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openGalleryLightbox(id) {
+            const item = galleryItems.find(g => g.id === id);
+            if (!item) return;
+
+            const badge = document.getElementById('lightboxBadge');
+            const mediaBox = document.getElementById('lightboxMediaContainer');
+            document.getElementById('lightboxTitle').innerText = `${item.title} (${item.korwil})`;
+            document.getElementById('lightboxDesc').innerText = `${item.desc} • ${item.date}`;
+
+            if (item.type === 'VIDEO') {
+                badge.innerText = "🎬 VIDEO KEGIATAN";
+                badge.className = "px-2 py-0.5 rounded bg-brand-red text-[10px] font-extrabold uppercase";
+                const ytId = getYouTubeId(item.url);
+                if (ytId) {
+                    mediaBox.innerHTML = `<iframe class="w-full aspect-video" src="https://www.youtube.com/embed/${ytId}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+                } else {
+                    mediaBox.innerHTML = `<video src="${item.url}" controls autoplay class="w-full max-h-[60vh] bg-black"></video>`;
+                }
+            } else {
+                badge.innerText = "📷 FOTO KEGIATAN";
+                badge.className = "px-2 py-0.5 rounded bg-brand-green text-[10px] font-extrabold uppercase";
+                const fallbackImg = "https://placehold.co/800x500/111827/FFFFFF?text=SRI1368+Gallery";
+                mediaBox.innerHTML = `<img src="${item.url}" onerror="this.src='${fallbackImg}'" class="w-full max-h-[60vh] object-contain">`;
+            }
+
+            document.getElementById('galleryLightboxModal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeGalleryLightbox() {
+            document.getElementById('lightboxMediaContainer').innerHTML = "";
+            document.getElementById('galleryLightboxModal').classList.add('hidden');
+        }
+
+        // INIT APP
+        function initAppSRI1368() {
+            try {
+                const manifestData = {
+                    name: "SRI1368 - Spiritual Riders Indonesia",
+                    short_name: "SRI1368",
+                    start_url: ".",
+                    display: "standalone",
+                    background_color: "#111827",
+                    theme_color: "#111827",
+                    icons: [{
+                        src: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuATLHrsxiVxNuDLMLejUefSpa9xfu5cvUIAFSNZBLo8xbCUPcbNfnK-oNVa9a0Y2HS-SW-c9k7Qf1JnXo1OQiLah4zt63F7pKPtRQOz_YnfcxKBVkc0axTtJ4MiQd0ikK9MHoez7s2j8W/s1600/20190727_010458.png",
+                        sizes: "512x512",
+                        type: "image/png"
+                    }]
+                };
+                const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+                const manifestEl = document.getElementById('pwa-manifest');
+                if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+            } catch (e) {}
+
+            try {
+                applyAppSettingsToUI();
+                refreshAllData();
+                if (membersData && membersData.length > 0) {
+                    renderKTACard(membersData[0].id);
+                }
+                if (window.lucide) lucide.createIcons();
+            } catch (err) {
+                console.warn("Init warning:", err);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initAppSRI1368);
+        } else {
+            initAppSRI1368();
+        }
+        window.addEventListener('load', () => {
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
