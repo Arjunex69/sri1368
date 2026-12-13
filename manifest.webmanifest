@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "SRI1368 - Spiritual Riders Indonesia",
+  "short_name": "SRI1368",
+  "description": "Aplikasi resmi komunitas Spiritual Riders Indonesia",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "categories": ["social", "lifestyle"],
+  "icons": [{ "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiuATLHrsxiVxNuDLMLejUefSpa9xfu5cvUIAFSNZBLo8xbCUPcbNfnK-oNVa9a0Y2HS-SW-c9k7Qf1JnXo1OQiLah4zt63F7pKPtRQOz_YnfcxKBVkc0axTtJ4MiQd0ikK9MHoez7s2j8W/s1600/20190727_010458.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
